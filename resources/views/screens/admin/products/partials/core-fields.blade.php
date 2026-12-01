@@ -116,3 +116,39 @@
         </select>
     </div>
 </div>
+@php
+    $featuredCount = (int) ($featuredCount ?? 0);
+    $maxFeaturedProducts = (int) ($maxFeaturedProducts ?? 4);
+    $isCurrentlyFeatured = (bool) ($p->is_featured ?? false);
+    $featuredSlotsFull = ! $isCurrentlyFeatured && $featuredCount >= $maxFeaturedProducts;
+@endphp
+<div class="col-sm-6 col-md-6">
+    <div class="mb-3">
+        <label class="form-label d-block" for="is_featured">Featured Product</label>
+        <div class="form-check mt-2">
+            <input type="hidden" name="is_featured" value="0" @if ($ro || $featuredSlotsFull) disabled @endif>
+            <input
+                class="form-check-input"
+                type="checkbox"
+                id="is_featured"
+                name="is_featured"
+                value="1"
+                @checked((string) old('is_featured', $isCurrentlyFeatured ? '1' : '0') === '1')
+                @if ($ro || $featuredSlotsFull) disabled @endif
+            >
+            <label class="form-check-label" for="is_featured">
+                Show this product on the home page
+            </label>
+        </div>
+        <small class="text-muted d-block mt-1">
+            Maximum {{ $maxFeaturedProducts }} featured products
+            ({{ min($featuredCount, $maxFeaturedProducts) }}/{{ $maxFeaturedProducts }} used).
+        </small>
+        @if ($featuredSlotsFull)
+            <small class="text-warning d-block mt-1">Limit reached — unfeature another product first.</small>
+        @endif
+        @error('is_featured')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
+    </div>
+</div>

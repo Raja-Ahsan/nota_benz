@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Blog;
 use App\Models\Product;
-use App\Models\ProductCategory;
+use App\Support\CmsPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 
@@ -11,37 +12,47 @@ class HomeController extends Controller
 {
     public function index(): View
     {
+        $cms = CmsPage::load('home');
+
         return view('screens.web.home.index', [
             'galleryProducts' => $this->featuredGalleryProducts(),
+            'featuredBlogs' => $this->featuredHomeBlogs(),
+            'cmsPage' => $cms['page'],
+            'sections' => $cms['sections'],
         ]);
     }
 
     /**
-     * Up to four active products, each from a different active category.
-     * Deprioritizes the generic "all-products" bucket so the grid stays varied when possible.
+     * Active products marked Featured in admin (Objects of Desire).
      *
      * @return Collection<int, Product>
      */
     protected function featuredGalleryProducts(): Collection
     {
-        $categories = ProductCategory::query()
+        return Product::query()
             ->where('status', 'active')
-            ->whereHas('products', fn ($q) => $q->where('status', 'active'))
-            ->orderByRaw("CASE WHEN slug = 'all-products' THEN 1 ELSE 0 END")
-            ->orderBy('id')
+            ->where('is_featured', true)
+            ->with(['category', 'images' => fn ($q) => $q->orderBy('sort_order'), 'productType'])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->limit(4)
             ->get();
+    }
 
-        return $categories
-            ->map(function (ProductCategory $category) {
-                return Product::query()
-                    ->where('status', 'active')
-                    ->where('category_id', $category->id)
-                    ->with(['category', 'images' => fn ($q) => $q->orderBy('sort_order'), 'productType'])
-                    ->orderByDesc('id')
-                    ->first();
-            })
-            ->filter()
-            ->values();
+    /**
+     * Published blogs marked Featured in admin (Stories from the Field).
+     *
+     * @return Collection<int, Blog>
+     */
+    protected function featuredHomeBlogs(): Collection
+    {
+        return Blog::query()
+            ->with('category')
+            ->published()
+            ->featured()
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->limit(Blog::MAX_FEATURED)
+            ->get();
     }
 }

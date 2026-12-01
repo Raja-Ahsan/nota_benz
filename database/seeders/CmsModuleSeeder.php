@@ -118,14 +118,25 @@ class CmsModuleSeeder extends Seeder
             ]
         );
 
+        $messages = CmsModule::updateOrCreate(
+            ['route_name' => 'messages-module'],
+            [
+                'name' => 'Message',
+                'icon' => 'fa-solid fa-comments',
+                'sort_order' => 6,
+                'status' => 'active',
+                'parent_id' => 0,
+            ]
+        );
+
         CmsModule::updateOrCreate(
             ['route_name' => 'enquiries.index'],
             [
                 'name' => 'Enquiries',
                 'icon' => 'fa-solid fa-envelope-open-text',
-                'sort_order' => 6,
+                'sort_order' => 1,
                 'status' => 'active',
-                'parent_id' => 0,
+                'parent_id' => $messages->id,
             ]
         );
 
@@ -134,9 +145,9 @@ class CmsModuleSeeder extends Seeder
             [
                 'name' => 'Newsletter',
                 'icon' => 'fa-solid fa-paper-plane',
-                'sort_order' => 7,
+                'sort_order' => 2,
                 'status' => 'active',
-                'parent_id' => 0,
+                'parent_id' => $messages->id,
             ]
         );
 
@@ -150,8 +161,14 @@ class CmsModuleSeeder extends Seeder
             'blogs-module',
             'blog-categories.index',
             'blogs.index',
+            'messages-module',
             'enquiries.index',
             'newsletter-subscribers.index',
+            'pages.index',
+            'settings-module',
+            'settings.branding',
+            'settings.smtp',
+            'settings.payment-gateway',
         ];
 
         CmsModule::query()

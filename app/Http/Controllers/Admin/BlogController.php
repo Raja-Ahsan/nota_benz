@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class BlogController extends Controller
 {
@@ -30,7 +31,10 @@ class BlogController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('screens.admin.blogs.create', compact('categories'));
+        $featuredCount = $this->featuredBlogCount();
+        $maxFeaturedBlogs = Blog::MAX_FEATURED;
+
+        return view('screens.admin.blogs.create', compact('categories', 'featuredCount', 'maxFeaturedBlogs'));
     }
 
     public function store(Request $request): RedirectResponse|JsonResponse
@@ -42,8 +46,12 @@ class BlogController extends Controller
             'body' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif',
             'is_published' => 'sometimes|boolean',
+            'is_featured' => 'sometimes|boolean',
             'published_at' => 'nullable|date',
         ]);
+
+        $isFeatured = $request->boolean('is_featured');
+        $this->assertFeaturedBlogLimit($isFeatured);
 
         $slugRaw = trim((string) ($validated['slug'] ?? ''));
         $slug = $slugRaw !== ''
@@ -68,6 +76,7 @@ class BlogController extends Controller
             'body' => $validated['body'],
             'featured_image' => $path,
             'is_published' => $isPublished,
+            'is_featured' => $isFeatured,
             'published_at' => $isPublished ? $publishedAt : null,
             'created_by' => auth()->id(),
         ]);
@@ -91,7 +100,10 @@ class BlogController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('screens.admin.blogs.edit', compact('blog', 'categories'));
+        $featuredCount = $this->featuredBlogCount();
+        $maxFeaturedBlogs = Blog::MAX_FEATURED;
+
+        return view('screens.admin.blogs.edit', compact('blog', 'categories', 'featuredCount', 'maxFeaturedBlogs'));
     }
 
     public function update(Request $request, Blog $blog): RedirectResponse|JsonResponse
@@ -103,9 +115,13 @@ class BlogController extends Controller
             'body' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif',
             'is_published' => 'sometimes|boolean',
+            'is_featured' => 'sometimes|boolean',
             'published_at' => 'nullable|date',
             'remove_featured_image' => 'sometimes|boolean',
         ]);
+
+        $isFeatured = $request->boolean('is_featured');
+        $this->assertFeaturedBlogLimit($isFeatured, $blog);
 
         $slugRaw = trim((string) ($validated['slug'] ?? ''));
         $slug = $slugRaw !== ''
@@ -138,6 +154,7 @@ class BlogController extends Controller
             'body' => $validated['body'],
             'featured_image' => $path,
             'is_published' => $isPublished,
+            'is_featured' => $isFeatured,
             'published_at' => $isPublished ? $publishedAt : null,
             'updated_by' => auth()->id(),
         ]);
@@ -186,5 +203,33 @@ class BlogController extends Controller
         }
 
         return redirect()->route('blogs.index')->with('success', __('Blog deleted.'));
+    }
+
+    private function featuredBlogCount(?Blog $except = null): int
+    {
+        return Blog::query()
+            ->where('is_featured', true)
+            ->when($except, fn ($q) => $q->where('id', '!=', $except->id))
+            ->count();
+    }
+
+    private function assertFeaturedBlogLimit(bool $wantsFeatured, ?Blog $blog = null): void
+    {
+        if (! $wantsFeatured) {
+            return;
+        }
+
+        if ($blog?->is_featured) {
+            return;
+        }
+
+        if ($this->featuredBlogCount($blog) >= Blog::MAX_FEATURED) {
+            throw ValidationException::withMessages([
+                'is_featured' => __(
+                    'Only :max blogs can be featured. Unfeature another blog first.',
+                    ['max' => Blog::MAX_FEATURED]
+                ),
+            ]);
+        }
     }
 }

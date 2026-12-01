@@ -33,7 +33,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @forelse ($users as $user)
+                                    @foreach ($users as $user)
                                     <tr class="product-removes inbox-data">
                                         <td><a href="user-profile.html">{{ $user->name }}</a></td>
                                         <td>
@@ -57,13 +57,7 @@
                                             </div>
                                         </td>
                                     </tr>
-                                    @empty
-                                    <tr>
-                                        <td colspan="6" class="text-center">
-                                            <h3 class="pt-5">No @yield('title', 'Users') Found</h3>
-                                        </td>
-                                    </tr>
-                                    @endforelse
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>
@@ -75,15 +69,20 @@
 </div>
 @push('scripts')
 <script>
-    var table = $('#users-table').DataTable({
-        order: [
-            [3, 'desc']
-        ],
-        columnDefs: [{
-            orderable: false,
-            targets: 3
-        }]
-    });
+    var $usersTable = $('#users-table');
+    if ($usersTable.length && !$.fn.DataTable.isDataTable($usersTable)) {
+        var table = $usersTable.DataTable({
+            order: [[2, 'desc']],
+            columnDefs: [{
+                orderable: false,
+                targets: 3
+            }],
+            language: {
+                emptyTable: @json(__('No users found')),
+                zeroRecords: @json(__('No matching users found')),
+            },
+        });
+    }
 </script>
 @endpush
 @endsection

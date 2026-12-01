@@ -26,6 +26,7 @@
                                             <th><span class="c-o-light f-w-600">{{ __('Category') }}</span></th>
                                             <th><span class="c-o-light f-w-600">{{ __('Slug') }}</span></th>
                                             <th><span class="c-o-light f-w-600">{{ __('Published') }}</span></th>
+                                            <th><span class="c-o-light f-w-600">{{ __('Featured') }}</span></th>
                                             <th><span class="c-o-light f-w-600">{{ __('Actions') }}</span></th>
                                         </tr>
                                     </thead>
@@ -38,6 +39,13 @@
                                                 <td>
                                                     @if ($blog->is_published)
                                                         <span class="badge badge-light-success">{{ __('Yes') }}</span>
+                                                    @else
+                                                        <span class="badge badge-light-secondary">{{ __('No') }}</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @if ($blog->is_featured)
+                                                        <span class="badge badge-light-warning">{{ __('Yes') }}</span>
                                                     @else
                                                         <span class="badge badge-light-secondary">{{ __('No') }}</span>
                                                     @endif
@@ -62,7 +70,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" class="text-center">
+                                                <td colspan="6" class="text-center">
                                                     <h3 class="pt-5">{{ __('No posts yet') }}</h3>
                                                 </td>
                                             </tr>

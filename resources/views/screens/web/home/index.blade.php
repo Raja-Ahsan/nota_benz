@@ -1,6 +1,18 @@
 @extends('layouts.web.master')
-@section('title', 'Home')
+@section('title', ($cmsPage->title ?? null) ?: 'Home')
 @section('content')
+@php
+    $sections = $sections ?? [];
+    $hero = $sections['hero'] ?? [];
+    $tickerSec = $sections['ticker'] ?? [];
+    $scrollStory = $sections['scroll_story'] ?? [];
+    $quoteSec = $sections['quote'] ?? [];
+    $storiesField = $sections['stories_field'] ?? [];
+    $artifactsSec = $sections['identity_artifacts'] ?? [];
+    $newsletterSec = $sections['newsletter'] ?? [];
+    $sceneV = $sections['scene_v'] ?? [];
+    $heroVideo = cms_asset(cms_text($hero, 'background_video', 'assets/video/hero-section-bg-video.mp4'));
+@endphp
 <main class="">
     {{-- Hero: video background; header (fixed) is visually on top of this section --}}
     <section class="relative isolate min-h-svh overflow-hidden" aria-label="{{ __('Hero') }}">
@@ -13,7 +25,7 @@
                 loop
                 playsinline
                 preload="auto">
-                <source src="{{ asset('assets/video/hero-section-bg-video.mp4') }}" type="video/mp4" />
+                <source src="{{ $heroVideo }}" type="video/mp4" />
             </video>
             <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/35" aria-hidden="true"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
@@ -23,10 +35,10 @@
         {{-- LIVE badge (top-right of hero) --}}
         <p class="pointer-events-none border border-white/10 rounded-full px-4 py-2 absolute right-4 top-20 z-20 text-[10px] font-medium uppercase tracking-wide text-white/40 sm:right-6 sm:top-24 lg:right-8 lg:top-28">
             <span class="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400 align-middle" aria-hidden="true"></span>
-            LIVE NOW <br>
+            {{ cms_text($hero, 'live_badge', 'LIVE NOW') }} <br>
 
         </p>
-        <span class="text-white/10 text-[10px] font-semibold absolute right-5 md:top-38 z-20 top-30">Mercedes A. Villamán</span>
+        <span class="text-white/10 text-[10px] font-semibold absolute right-5 md:top-38 z-20 top-30">{{ cms_text($hero, 'artist_name', 'Mercedes A. Villamán') }}</span>
 
         <div
             class="container relative z-10 flex  min-h-svh flex-col justify-center py-20 sm:px-6 sm:py-24 md:py-28 lg:px-8 lg:py-36">
@@ -36,37 +48,37 @@
                 <div class="flex items-center gap-3">
                     <span class="h-px w-8 shrink-0 bg-[var(--primary-color)] " aria-hidden="true"></span>
                     <p class=" italic text-white text-[16px]">
-                        <span class="text-secondary manrope-font tracking-[3.6px]">SCENE <span class="text-primary mx-2 ">I</span></span> <span class="text-white/60 cormorant-font tracking-[1.38px]">— Identity Moment</span>
+                        <span class="text-secondary manrope-font tracking-[3.6px]">{{ cms_text($hero, 'scene_label', 'SCENE I') }}</span> <span class="text-white/60 cormorant-font tracking-[1.38px]">{{ cms_text($hero, 'scene_rest', '— Identity Moment') }}</span>
                     </p>
                 </div>
 
                 {{-- Headline --}}
                 <h1 class="banner-hd text-[40px] font-extrabold uppercase leading-[1.05] tracking-tight text-white  md:text-[80px] syne-font tracking-[4.16px]">
-                    <span class="block">MY LIFE.</span>
-                    <span class="block">MY</span>
-                    <span class="block text-[var(--primary-color)] plarfair-font">OPUS.</span>
+                    <span class="block">{{ cms_text($hero, 'heading_line_1', 'MY LIFE.') }}</span>
+                    <span class="block">{{ cms_text($hero, 'heading_line_2', 'MY') }}</span>
+                    <span class="block text-[var(--primary-color)] plarfair-font">{{ cms_text($hero, 'heading_accent', 'OPUS.') }}</span>
                 </h1>
 
                 {{-- Subcopy --}}
                 <div class="space-y-1 font-sans text-[11px] text-white/50  md:text-[20px]">
                     <p class="font-medium  text-[14px] text-primary manrope-font tracking-[3.7px]">
-                        NOTaBENZ - A PERSPECTIVE.
+                        {{ cms_text($hero, 'sub_line_1', 'NOTaBENZ - A PERSPECTIVE.') }}
                     </p>
-                    <p class="font-medium italic tracking-wide cormorant-font tracking-[1.25px]">Not Because, But inSpite of</p>
+                    <p class="font-medium italic tracking-wide cormorant-font tracking-[1.25px]">{{ cms_text($hero, 'sub_line_2', 'Not Because, But inSpite of') }}</p>
                 </div>
 
                 {{-- CTAs --}}
                 <div class="flex flex-col gap-4 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
                     <a
-                        href="{{ route('journey') }}"
+                        href="{{ cms_text($hero, 'cta_primary_url', route('journey')) }}"
                         class="btn btn-primary">
-                        Down the Rabbit Hole
+                        {{ cms_text($hero, 'cta_primary_label', 'Down the Rabbit Hole') }}
                         <span class="pl-[20px] text-[15px]" aria-hidden="true">→</span>
                     </a>
                     <a
-                        href="{{ route('artifacts.index') }}"
+                        href="{{ cms_text($hero, 'cta_secondary_url', route('artifacts.index')) }}"
                         class="btn border-btn secondary-btn">
-                        Explore to Discover
+                       {{ cms_text($hero, 'cta_secondary_label', 'Discover Artifacts') }}
                     </a>
                 </div>
             </div>
@@ -74,7 +86,8 @@
     </section>
     <!-- slider section -->
     @php
-    $tickerWords = [
+    $tickerWordsFromCms = collect(cms_list($tickerSec, 'words'))->pluck('word')->filter()->values()->all();
+    $tickerWords = $tickerWordsFromCms !== [] ? $tickerWordsFromCms : [
     __('Tail Hiker'),
     __('Traveler'),
     __('Artist'),
@@ -111,104 +124,114 @@
     </section>
 
     @php
-    $storySlides = [
-    [
-    'kicker_line' => '— ' . __('Take I') ,
-    'kicker_title' => ' — ' . __('The Origin'),
-    'line1' => __('Born from a '),
-    'em' => __('single Mother'),
-    'line2' => __(' — on a Carnival Day'),
-    'body' => [
-    __('A Dominican born Dominiquena turned Dominirrican by the New
-    York City Winters.'),
-    __('Mercedes A. Villaman tried not to be a Writer but could not. In spite
-    of that, she tried to be a writer. And she always was. Mercedes tried
-    to be an artist, hopscotching her way thru and through, she took notes, pictures,
-    sounds and memories.'),
-    ],
-    'progress' => __('SCENE II') . ' — ' . __('Take I of IV'),
-    ],
-    [
-    'kicker_line' => '— ' . __('Take II') ,
-    'kicker_title' => ' — ' . __('The Road'),
-    'line1' => __(' Where in the world'),
-    'em' => __(' is Mercedes '),
-    'em_accent' => 'NOTaBENZ',
-    'line2' => __('.'),
-    'body' => [
-    __('The Camino de Santiago. The streets of Havana. Shikoku 88 Temples. Hopscotching through the world, Mercedes is always her own map.'),
-    __('Traveling is a journey toward Herself, A jump into the Mush Pit. Her odyssey toward the Multitude.'),
-    ],
-    'progress' => __('SCENE II') . ' — ' . __('Take II of IV'),
-    ],
-    [
-    'kicker_line' => '— ' . __('Take III') ,
-    'kicker_title' => ' — ' . __('The Art'),
-    'line1' => __('Graffiti.
-    Urban Art. '),
-    'em' => __('The Sound of Silence.'),
-    'line2' => __(''),
-    'body' => [
-    __('Indifferent to galleries, some art lives on walls, in margins, in the gap between what is said and what is not. With eyes wide open NOTaBENZ listens.'),
-    __('"I tell you, if these were silent, the very stones would cry out." (Luke 19:37-40)'),
-    ],
-    'progress' => __('SCENE II') . ' — ' . __('Take III of IV'),
-    ],
-    [
-    'kicker_line' => '— ' . __('Take IV') ,
-    'kicker_title' => ' — ' . __('The Philosophy'),
-    'line1' => __('Identity is not'),
-    'em' => __(' given'),
-    'line2' => __('. It is built —
-    word by deliberate word.'),
-    'body' => [
-    __("What's in a name? NOTaBENZ is a refusal. A manifest. A signal. A code undefined by brands, labels or DNA"),
-    __('This is the world we are building, one story at a time. You
-    are either in it, or you are still deciding. Both are fine. The
-    door is always open.'),
-    ],
-    'progress' => __('SCENE IV') . ' — ' . __('Take IV of IV'),
-    ],
+    $cmsSlides = cms_list($scrollStory, 'slides');
+    $defaultStoryImages = [
+        'assets/images/client-image.png',
+        'assets/images/new-slider-img-04.jpg',
+        'assets/images/new-slider-img-03.jpg',
+        'assets/images/slider-img-04.png',
     ];
+    if ($cmsSlides !== []) {
+        $storySlides = collect($cmsSlides)->map(function ($slide) {
+            $body = array_values(array_filter([
+                $slide['body_1'] ?? null,
+                $slide['body_2'] ?? null,
+            ]));
+
+            return [
+                'kicker_line' => $slide['kicker_line'] ?? '',
+                'kicker_title' => $slide['kicker_title'] ?? '',
+                'line1' => $slide['line1'] ?? '',
+                'em' => $slide['em'] ?? '',
+                'em_accent' => $slide['em_accent'] ?? '',
+                'line2' => $slide['line2'] ?? '',
+                'body' => $body,
+                'progress' => $slide['progress'] ?? '',
+                'image' => $slide['image'] ?? '',
+            ];
+        })->all();
+    } else {
+        $storySlides = [
+            [
+                'kicker_line' => '— ' . __('Take I'),
+                'kicker_title' => ' — ' . __('The Origin'),
+                'line1' => __('Born from a '),
+                'em' => __('single Mother'),
+                'em_accent' => '',
+                'line2' => __(' — on a Carnival Day'),
+                'body' => [
+                    __('A Dominican born Dominiquena turned Dominirrican by the New York City Winters.'),
+                    __('Mercedes A. Villaman tried not to be a Writer but could not. In spite of that, she tried to be a writer. And she always was. Mercedes tried to be an artist, hopscotching her way thru and through, she took notes, pictures, sounds and memories.'),
+                ],
+                'progress' => __('SCENE II') . ' — ' . __('Take I of IV'),
+                'image' => $defaultStoryImages[0],
+            ],
+            [
+                'kicker_line' => '— ' . __('Take II'),
+                'kicker_title' => ' — ' . __('The Road'),
+                'line1' => __(' Where in the world'),
+                'em' => __(' is Mercedes '),
+                'em_accent' => 'NOTaBENZ',
+                'line2' => __('.'),
+                'body' => [
+                    __('The Camino de Santiago. The streets of Havana. Shikoku 88 Temples. Hopscotching through the world, Mercedes is always her own map.'),
+                    __('Traveling is a journey toward Herself, A jump into the Mush Pit. Her odyssey toward the Multitude.'),
+                ],
+                'progress' => __('SCENE II') . ' — ' . __('Take II of IV'),
+                'image' => $defaultStoryImages[1],
+            ],
+            [
+                'kicker_line' => '— ' . __('Take III'),
+                'kicker_title' => ' — ' . __('The Art'),
+                'line1' => __("Graffiti.\nUrban Art. "),
+                'em' => __('The Sound of Silence.'),
+                'em_accent' => '',
+                'line2' => '',
+                'body' => [
+                    __('Indifferent to galleries, some art lives on walls, in margins, in the gap between what is said and what is not. With eyes wide open NOTaBENZ listens.'),
+                    __('"I tell you, if these were silent, the very stones would cry out." (Luke 19:37-40)'),
+                ],
+                'progress' => __('SCENE II') . ' — ' . __('Take III of IV'),
+                'image' => $defaultStoryImages[2],
+            ],
+            [
+                'kicker_line' => '— ' . __('Take IV'),
+                'kicker_title' => ' — ' . __('The Philosophy'),
+                'line1' => __('Identity is not'),
+                'em' => __(' given'),
+                'em_accent' => '',
+                'line2' => __(". It is built —\nword by deliberate word."),
+                'body' => [
+                    __("What's in a name? NOTaBENZ is a refusal. A manifest. A signal. A code undefined by brands, labels or DNA"),
+                    __('This is the world we are building, one story at a time. You are either in it, or you are still deciding. Both are fine. The door is always open.'),
+                ],
+                'progress' => __('SCENE IV') . ' — ' . __('Take IV of IV'),
+                'image' => $defaultStoryImages[3],
+            ],
+        ];
+    }
+    $storyCount = max(1, count($storySlides));
     @endphp
     <section
         id="scroll-story"
-        class="scroll-story relative h-[400svh]"
+        class="scroll-story relative"
+        style="height: {{ $storyCount * 100 }}svh"
         aria-label="{{ __('Story gallery') }}"
-        data-story-count="4">
+        data-story-count="{{ $storyCount }}">
         <div
             class="scroll-story__sticky sticky top-0 z-0 flex min-h-svh w-full flex-col overflow-hidden">
             {{-- Full-viewport image stack (background) --}}
             <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
                 <div class="absolute inset-0 overflow-hidden">
+                    @foreach ($storySlides as $si => $slide)
                     <div
                         data-story-img
-                        data-index="0"
+                        data-index="{{ $si }}"
                         role="img"
-                        aria-label="{{ __('Story image') }} 1"
+                        aria-label="{{ __('Story image') }} {{ $si + 1 }}"
                         class="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none"
-                        style="background-image: url('{{ asset('assets/images/client-image.png') }}'); will-change: opacity; opacity: 1;"></div>
-                    <div
-                        data-story-img
-                        data-index="1"
-                        role="img"
-                        aria-label="{{ __('Story image') }} 2"
-                        class="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none"
-                        style="background-image: url('{{ asset('assets/images/new-slider-img-04.jpg') }}'); will-change: opacity; opacity: 0;"></div>
-                    <div
-                        data-story-img
-                        data-index="2"
-                        role="img"
-                        aria-label="{{ __('Story image') }} 3"
-                        class="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none"
-                        style="background-image: url('{{ asset('assets/images/new-slider-img-03.jpg') }}'); will-change: opacity; opacity: 0;"></div>
-                    <div
-                        data-story-img
-                        data-index="3"
-                        role="img"
-                        aria-label="{{ __('Story image') }} 4"
-                        class="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none"
-                        style="background-image: url('{{ asset('assets/images/slider-img-04.png') }}'); will-change: opacity; opacity: 0;"></div>
+                        style="background-image: url('{{ cms_asset($slide['image'] ?? null, $defaultStoryImages[$si] ?? $defaultStoryImages[0]) }}'); will-change: opacity; opacity: {{ $si === 0 ? '1' : '0' }};"></div>
+                    @endforeach
                 </div>
             </div>
 
@@ -255,14 +278,19 @@
     </section>
 
     {{-- Editorial quote banner (styles: resources/css/app.css `.quote-banner*`) --}}
-    <section class="quote-banner" aria-label="Featured quote">
+    @php
+        $quoteBg = cms_asset(cms_text($quoteSec, 'background_image', 'assets/images/khan.jpg'));
+    @endphp
+    <section
+        class="quote-banner"
+        aria-label="Featured quote"
+        style="--quote-banner-bg: url('{{ $quoteBg }}');">
         <div class="quote-banner__inner">
             <blockquote class="quote-banner__quote">
-                <p class="quote-banner__text">
-                    <!-- "Every road walked is a sentence written. Every city crossed is a paragraph earned." -->
-                    "Yo misma fui mi ruta. I was my own route." 
-                </p>
-                <footer class="quote-banner__attribution tracking-[2.98px]">— Julia de Burgos</footer>
+                <div class="quote-banner__text">
+                    {!! cms_html($quoteSec, 'text', '"Yo misma fui mi ruta. I was my own route."') !!}
+                </div>
+                <footer class="quote-banner__attribution tracking-[2.98px]">{{ cms_text($quoteSec, 'attribution', '— Julia de Burgos') }}</footer>
             </blockquote>
         </div>
     </section>
@@ -275,68 +303,62 @@
                     <div class="stories-field__intro">
                         <p class="stories-field__kicker">
                             <span class="stories-field__kicker-line" aria-hidden="true"></span>
-                            <span class="stories-field__kicker-scene manrope-font">SCENE III</span>
-                            <span class="stories-field__kicker-rest cormorant-font">— The Writing</span>
+                            <span class="stories-field__kicker-scene manrope-font">{{ cms_text($storiesField, 'scene_label', 'SCENE III') }}</span>
+                            <span class="stories-field__kicker-rest cormorant-font">{{ cms_text($storiesField, 'scene_rest', '— The Writing') }}</span>
                         </p>
                         <h2 id="stories-field-heading" class="stories-field__title">
-                            <span class="stories-field__title-line font-playfair">Stories from</span>
-                            <span class="stories-field__title-line stories-field__title-line--accent  "> the Field</span>
+                            <span class="stories-field__title-line font-playfair">{{ cms_text($storiesField, 'title_line_1', 'Stories from') }}</span>
+                            <span class="stories-field__title-line stories-field__title-line--accent  ">{{ cms_text($storiesField, 'title_line_2', ' the Field') }}</span>
                         </h2>
                     </div>
-                    <a href="#" class="stories-field__all-link">All stories <span aria-hidden="true">→</span></a>
+                    <a href="{{ cms_text($storiesField, 'all_link_url', route('blog.index')) }}" class="stories-field__all-link">{{ cms_text($storiesField, 'all_link_label', 'All stories') }} <span aria-hidden="true">→</span></a>
                 </div>
 
+                @php
+                    $featuredHomeBlogs = collect($featuredBlogs ?? []);
+                    if ($featuredHomeBlogs->isNotEmpty()) {
+                        $storyCards = $featuredHomeBlogs->values()->map(function ($blog, $ci) {
+                            return [
+                                'image' => $blog->featuredImageUrl() ?: asset('assets/images/stories-img-0'.(($ci % 3) + 1).'.png'),
+                                'category' => $blog->category?->name ?? '',
+                                'title' => $blog->title,
+                                'meta' => $blog->homeStoriesMeta(),
+                                'url' => route('blog.show', $blog->slug),
+                                'featured' => $ci === 0,
+                                'absolute_image' => true,
+                            ];
+                        })->all();
+                    } else {
+                        $storyCards = cms_list_or_default($storiesField, 'cards', 'stories_field');
+                    }
+                @endphp
                 <div class="stories-field__grid">
-                    <div class="stories-field__card stories-field__card--feature">
-                        <div
-                            class="stories-field__card-media"
-                            style="--stories-field-card-bg: url('{{ asset('assets/images/stories-img-01.png') }}')"
-                            role="img"
-                            aria-hidden="true"></div>
-                        <div class="stories-field__card-overlay" aria-hidden="true"></div>
-                        <div class="stories-field__card-body">
-                            <p class="text-primary font-manrope tracking-[2.4px] uppercase font-bold"><span class="stories-field__category-label flex items-center gap-2">Manifesto</span></p>
-                            <h3 class="stories-field__card-title">Don’t Let the Bastards Grind You Down</h3>
-                            <div class="stories-field__card-meta-row">
-                                <p class="stories-field__meta">Dec 30, 2025 · 2 min</p>
-                                <a href="#" class="text-primary manrope-font tracking-[2.4px] uppercase font-bold">Read <span aria-hidden="true">→</span></a>
+                    @foreach ($storyCards as $ci => $card)
+                        @php
+                            $isFeatured = filter_var($card['featured'] ?? ($ci === 0), FILTER_VALIDATE_BOOLEAN);
+                            $cardImg = ! empty($card['absolute_image'])
+                                ? ($card['image'] ?? asset('assets/images/stories-img-0'.(($ci % 3) + 1).'.png'))
+                                : cms_asset($card['image'] ?? null, 'assets/images/stories-img-0'.(($ci % 3) + 1).'.png');
+                        @endphp
+                        <div class="stories-field__card {{ $isFeatured ? 'stories-field__card--feature' : 'stories-field__card--compact' }}">
+                            <div
+                                class="stories-field__card-media"
+                                style="--stories-field-card-bg: url('{{ $cardImg }}')"
+                                role="img"
+                                aria-hidden="true"></div>
+                            <div class="stories-field__card-overlay" aria-hidden="true"></div>
+                            <div class="stories-field__card-body">
+                                <p class="text-primary font-manrope tracking-[2.4px] uppercase font-bold">
+                                    <span class="stories-field__category-label {{ $isFeatured ? 'flex items-center gap-2' : '' }}">{{ $card['category'] ?? '' }}</span>
+                                </p>
+                                <h3 class="stories-field__card-title {{ $isFeatured ? '' : 'stories-field__card-title--sm' }}">{{ $card['title'] ?? '' }}</h3>
+                                <div class="stories-field__card-meta-row">
+                                    <p class="stories-field__meta">{{ $card['meta'] ?? '' }}</p>
+                                    <a href="{{ $card['url'] ?? '#' }}" class="text-primary manrope-font tracking-[2.4px] uppercase font-bold">Read <span aria-hidden="true">→</span></a>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="stories-field__card stories-field__card--compact">
-                        <div
-                            class="stories-field__card-media"
-                            style="--stories-field-card-bg: url('{{ asset('assets/images/stories-img-02.png') }}')"
-                            role="img"
-                            aria-hidden="true"></div>
-                        <div class="stories-field__card-overlay" aria-hidden="true"></div>
-                        <div class="stories-field__card-body">
-                            <p class="text-primary font-manrope tracking-[2.4px] uppercase font-bold"><span class="stories-field__category-label">Personal</span></p>
-                            <h3 class="stories-field__card-title stories-field__card-title--sm">Letters I Never Sent</h3>
-                            <div class="stories-field__card-meta-row">
-                                <p class="stories-field__meta">Dec 30, 2025 · 1 min</p>
-                                <a href="#" class="text-primary manrope-font tracking-[2.4px] uppercase font-bold">Read <span aria-hidden="true">→</span></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="stories-field__card stories-field__card--compact">
-                        <div
-                            class="stories-field__card-media"
-                            style="--stories-field-card-bg: url('{{ asset('assets/images/stories-img-03.png') }}')"
-                            role="img"
-                            aria-hidden="true"></div>
-                        <div class="stories-field__card-overlay" aria-hidden="true"></div>
-                        <div class="stories-field__card-body">
-                            <p class="text-primary font-manrope tracking-[2.4px] uppercase font-bold"><span class="stories-field__category-label">Travel</span></p>
-                            <h3 class="stories-field__card-title stories-field__card-title--sm">The Camino: Walking Into Myself</h3>
-                            <div class="stories-field__card-meta-row">
-                                <p class="stories-field__meta">Nov 12, 2025 · 5 min</p>
-                                <a href="#" class="text-primary manrope-font tracking-[2.4px] uppercase font-bold">Read <span aria-hidden="true">→</span></a>
-                            </div>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -349,19 +371,19 @@
                 <div class="identity-artifacts__intro">
                     <p class="identity-artifacts__kicker">
                         <span class="identity-artifacts__kicker-line" aria-hidden="true"></span>
-                        <span class="identity-artifacts__kicker-scene manrope-font">SCENE IV</span>
-                        <span class="identity-artifacts__kicker-rest cormorant-font">— Identity Artifacts</span>
+                        <span class="identity-artifacts__kicker-scene manrope-font">{{ cms_text($artifactsSec, 'scene_label', 'SCENE IV') }}</span>
+                        <span class="identity-artifacts__kicker-rest cormorant-font">{{ cms_text($artifactsSec, 'scene_rest', '— Identity Artifacts') }}</span>
                     </p>
                     <h2 id="identity-artifacts-heading" class="identity-artifacts__title plarfair-font">
-                        <span class="identity-artifacts__title-line">OBJECTS OF</span>
-                        <span class="identity-artifacts__title-line identity-artifacts__title-line--accent"> DESIRE</span>
+                        <span class="identity-artifacts__title-line">{{ cms_text($artifactsSec, 'title_line_1', 'OBJECTS OF') }}</span>
+                        <span class="identity-artifacts__title-line identity-artifacts__title-line--accent">{{ cms_text($artifactsSec, 'title_line_2', ' DESIRE') }}</span>
                     </h2>
                     <p class="identity-artifacts__sub cormorant-font">
-                    Look and Shop - Get or Give
+                        {{ cms_text($artifactsSec, 'sub', 'Look and Shop - Get or Give') }}
                     </p>
                 </div>
                 <a href="{{ route('artifacts.index') }}" class="identity-artifacts__browse manrope-font">
-                    Browse all <span class="identity-artifacts__browse-chevron" aria-hidden="true">&gt;</span>
+                    {{ cms_text($artifactsSec, 'browse_label', 'Browse all') }} <span class="identity-artifacts__browse-chevron" aria-hidden="true">&gt;</span>
                 </a>
             </header>
 
@@ -412,43 +434,16 @@
 
 
     @php
-    $instaTopImages = [
-    'assets/images/slider-img-01.png',
-    'assets/images/slider-img-02.png',
-    'assets/images/slider-images/01.png',
-    'assets/images/slider-images/02.png',
-    'assets/images/slider-images/03.png',
-    'assets/images/slider-images/04.png',
-    'assets/images/slider-images/05.png',
-    'assets/images/slider-images/06.png',
-    'assets/images/stories-img-01.png',
-    'assets/images/image-02.png',
-    'assets/images/image-03.png',
-    'assets/images/image-04.png',
-    ];
-    $instaBottomImages = [
-    'assets/images/slider-images/07.png',
-    'assets/images/slider-images/08.png',
-    'assets/images/slider-images/09.png',
-    'assets/images/slider-images/10.png',
-    'assets/images/slider-images/11.png',
-    'assets/images/slider-img-03.png',
-    'assets/images/slider-img-04.png',
-    'assets/images/stories-img-02.png',
-    'assets/images/stories-img-03.png',
-    'assets/images/pen.png',
-    'assets/images/image-05.png',
-    'assets/images/image-06.png',
-    'assets/images/image-07.png',
-    'assets/images/image-08.png',
-    ];
+        $instaSec = $sections['insta_gallery'] ?? [];
+        $instaTopImages = collect(cms_list_or_default($instaSec, 'top_images', 'insta_gallery'))->pluck('src')->filter()->values()->all();
+        $instaBottomImages = collect(cms_list_or_default($instaSec, 'bottom_images', 'insta_gallery'))->pluck('src')->filter()->values()->all();
     @endphp
 
     {{-- Instagram gallery marquee (Slick; styles: `.insta-gallery*`) --}}
     <section class="insta-gallery overflow-hidden" aria-label="{{ __('Instagram gallery') }}">
         <div class="container insta-gallery__heading-wrap">
             <a
-                href="https://www.instagram.com/villamanmercedes/"
+                href="{{ cms_text($instaSec, 'handle_url', 'https://www.instagram.com/villamanmercedes/') }}"
                 class="insta-gallery__handle manrope-font"
                 target="_blank"
                 rel="noopener noreferrer">
@@ -459,7 +454,7 @@
                         <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
                     </svg>
                 </span>
-                <span class="insta-gallery__handle-text">@villamanmercedes</span>
+                <span class="insta-gallery__handle-text">{{ cms_text($instaSec, 'handle_label', '@villamanmercedes') }}</span>
             </a>
         </div>
 
@@ -469,7 +464,7 @@
                     @foreach ($instaTopImages as $src)
                     <div class="insta-gallery__slide">
                         <div class="insta-gallery__slide-inner">
-                            <img class="insta-gallery__thumb" src="{{ asset($src) }}" width="160" height="160" loading="lazy" alt="">
+                            <img class="insta-gallery__thumb" src="{{ cms_asset($src) }}" width="160" height="160" loading="lazy" alt="">
                         </div>
                     </div>
                     @endforeach
@@ -482,7 +477,7 @@
                 @foreach ($instaBottomImages as $src)
                 <div class="insta-gallery__slide">
                     <div class="insta-gallery__slide-inner">
-                        <img class="insta-gallery__thumb" src="{{ asset($src) }}" width="160" height="160" loading="lazy" alt="">
+                        <img class="insta-gallery__thumb" src="{{ cms_asset($src) }}" width="160" height="160" loading="lazy" alt="">
                     </div>
                 </div>
                 @endforeach
@@ -490,28 +485,27 @@
         </div>
     </section>
 
-    {{-- Newsletter / inner circle (bg: public/images/new-letter-bg.png) --}}
+    {{-- Newsletter / inner circle --}}
     <section
         class="newsletter-section relative isolate overflow-hidden"
         aria-labelledby="newsletter-heading"
-        style="background-image: url('{{ asset('assets/images/new-letter-bg.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+        style="background-image: url('{{ cms_asset(cms_text($newsletterSec, 'background_image', 'assets/images/new-letter-bg.png')) }}'); background-size: cover; background-position: center; background-repeat: no-repeat;">
 
 
         <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:px-6 md:py-24 lg:px-8 lg:py-28">
             <p class="flex items-center justify-center gap-2 manrope-font text-[16px] font-semibold uppercase tracking-[0.32em] text-primary">
                 <span class="h-px w-7 shrink-0 bg-primary sm:w-8" aria-hidden="true"></span>
-                <span>Inner circle</span>
+                <span>{{ cms_text($newsletterSec, 'kicker', 'Inner circle') }}</span>
             </p>
 
             <h2
                 id="newsletter-heading"
                 class="mt-5 max-w-lg plarfair-font text-[30px] font-bold leading-[1.2] tracking-tight text-white sm:max-w-2xl md:mt-6 md:text-[40px] md:leading-[1.15]">
-                <span class="block">Getting Word </span>
-                <!-- <span class="block">in your inbox.</span> -->
+                <span class="block">{{ cms_text($newsletterSec, 'heading', 'Getting Word') }}</span>
             </h2>
 
             <p class="mt-3 max-w-md plarfair-font text-[16px] italic leading-relaxed text-secondary sm:mt-4 md:text-[18px]">
-            No Noise. From Time to time, you’ll get word to stay in touch
+            {{ cms_text($newsletterSec, 'sub', 'No Noise. From Time to time, you’ll get word to stay in touch') }}
             </p>
 
             <form
@@ -529,41 +523,48 @@
                     inputmode="email"
                     autocomplete="email"
                     required
-                    placeholder="your@email.com"
+                    placeholder="{{ cms_text($newsletterSec, 'placeholder', 'your@email.com') }}"
                     class="min-h-[52px] w-full min-w-0 flex-1 border-0 bg-white px-4 py-3.5 manrope-font text-base text-neutral-900 placeholder:text-neutral-400 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary sm:min-h-[56px] sm:py-4" />
                 <button
                     type="submit"
                     id="newsletter-submit-btn"
                     class="min-h-[52px] w-full shrink-0 bg-primary px-6 py-3.5 manrope-font text-[11px] font-bold uppercase tracking-[0.22em] text-black transition-opacity hover:opacity-90 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-[56px] sm:w-auto sm:px-8">
-                    GET WORD
+                    {{ cms_text($newsletterSec, 'button_label', 'GET WORD') }}
                 </button>
             </form>
             <div class="w-full max-w-[367px] mx-auto border-t border-2 border-white/10"></div>
         </div>
     </section>
 
-    {{-- Scene V — connection CTA (bg: assets/images/scene-v-bg-image.png) --}}
+    {{-- Scene V — connection CTA --}}
+    @php
+        $sceneSocials = cms_list($sceneV, 'socials');
+        if ($sceneSocials === []) {
+            $sceneSocials = [
+                ['label' => 'Facebook', 'url' => '#', 'icon' => 'assets/images/social-icon-01.png'],
+                ['label' => 'Instagram', 'url' => 'https://www.instagram.com/villamanmercedes/', 'icon' => 'assets/images/social-icon-02.png'],
+                ['label' => 'TikTok', 'url' => '#', 'icon' => 'assets/images/social-icon-03.png'],
+                ['label' => 'YouTube', 'url' => '#', 'icon' => 'assets/images/social-icon-04.png'],
+                ['label' => 'X', 'url' => '#', 'icon' => 'assets/images/social-icon-05.png'],
+            ];
+        }
+    @endphp
     <section
         class="scene-v relative -mt-px overflow-hidden  bg-cover bg-center bg-no-repeat py-24 md:flex md:items-center md:justify-center md:py-32 lg:py-40"
-        style="background-image: url('{{ asset('assets/images/scene-v-bg-image.png') }}');"
+        style="background-image: url('{{ cms_asset(cms_text($sceneV, 'background_image', 'assets/images/scene-v-bg-image.png')) }}');"
         aria-labelledby="scene-v-heading">
 
-
-
-
         <div class="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-4 text-center sm:px-6 lg:max-w-5xl lg:px-8">
-            {{-- Scene label + glowing divider (center-line.png below copy) --}}
             <div class="flex w-full max-w-2xl flex-col items-center">
                 <div class="flex items-center justify-center gap-3 sm:gap-4">
                     <span class="h-px w-7 shrink-0 bg-primary sm:w-8" aria-hidden="true"></span>
                     <p class="shrink-0 text-center text-[13px] leading-snug sm:text-[16px]">
-                        <span class="manrope-font font-bold uppercase tracking-[0.22em] text-primary">Scene
-                            <span class="mx-1.5 sm:mx-2">V</span></span>
-                        <span class="cormorant-font text-[13px] font-normal italic tracking-[1.2px] text-white/90 sm:text-[16px]">— The Connection</span>
+                        <span class="manrope-font font-bold uppercase tracking-[0.22em] text-primary">{{ cms_text($sceneV, 'scene_label', 'Scene V') }}</span>
+                        <span class="cormorant-font text-[13px] font-normal italic tracking-[1.2px] text-white/90 sm:text-[16px]">{{ cms_text($sceneV, 'scene_rest', '— The Connection') }}</span>
                     </p>
                 </div>
                 <img
-                    src="{{ asset('assets/images/center-line.png') }}"
+                    src="{{ cms_asset(cms_text($sceneV, 'divider_image', 'assets/images/center-line.png')) }}"
                     alt=""
                     width="80"
                     height="60"
@@ -575,42 +576,42 @@
             <h2
                 id="scene-v-heading"
                 class="plarfair-font mt-8  text-[30px] font-bold leading-[1.18] tracking-tight text-white  sm:mt-10   md:text-[80px] md:leading-[1.12] lg:mt-12 ">
-                You are not <br class="hidden md:block"> scrolling a website.
+                {!! nl2br(e(cms_text($sceneV, 'heading', 'Find NOTaBENZ'))) !!}
             </h2>
 
             <p class="plarfair-font mt-3  text-[30px] italic leading-[1] tracking-[-2.4px] text-secondary md:mt-4 md:text-[80px]  ">
-                You just entered a <br class="hidden md:block"> world.
+                {!! nl2br(e(cms_text($sceneV, 'heading_accent', 'You just entered a world.'))) !!}
             </p>
 
             <p class="cormorant-font mt-8 max-w-xl text-[16px] italic leading-[1.7] tracking-[0%] text-white/60  sm:mt-10 sm:max-w-2xl md:text-[20px]">
-                Every pixel here is a deliberate act of creation. If it moved you, challenged you, or made you feel something — then the work is complete. Now it’s your turn to continue the story.
+                {{ cms_text($sceneV, 'sub', 'Follow the work across platforms.') }}
             </p>
 
             <div class="mt-10 flex w-full max-w-xl flex-col items-stretch gap-4 sm:mt-12 sm:flex-row sm:items-center sm:justify-center sm:gap-5">
                 <a
-                    href="#"
+                    href="{{ cms_text($sceneV, 'cta_primary_url', route('journey')) }}"
                     class="btn btn-primary w-full justify-center sm:w-auto sm:min-w-[14rem]">
-                    Enter the full world
+                    {{ cms_text($sceneV, 'cta_primary_label', 'Enter the full world') }}
                     <span class="pl-4 text-[15px]" aria-hidden="true">→</span>
                 </a>
                 <a
-                    href="#"
+                    href="{{ cms_text($sceneV, 'cta_secondary_url', route('hello')) }}"
                     class="btn secondary-btn border-btn">
-                    Send a message
+                    {{ cms_text($sceneV, 'cta_secondary_label', 'Send a message') }}
                 </a>
             </div>
 
             <ul class="mt-14 flex list-none flex-wrap items-center justify-center gap-5 sm:mt-16 md:gap-7" role="list">
-                @foreach (['01', '02', '03', '04', '05'] as $socialNum)
+                @foreach ($sceneSocials as $social)
                 <li>
                     <a
-                        href="#"
+                        href="{{ $social['url'] ?? '#' }}"
                         class="social-icon"
-                        aria-label="{{ __('Social profile :num', ['num' => $socialNum]) }}">
+                        @if (! empty($social['url']) && str_starts_with((string) $social['url'], 'http')) target="_blank" rel="noopener noreferrer" @endif
+                        aria-label="{{ $social['label'] ?? __('Social') }}">
                         <img
-                            src="{{ asset('assets/images/social-icon-' . $socialNum . '.png') }}"
-                            alt="social-icon-{{ $socialNum }}"
-
+                            src="{{ cms_asset($social['icon'] ?? null, 'assets/images/social-icon-01.png') }}"
+                            alt="{{ $social['label'] ?? 'social' }}"
                             class="h-[13px] w-[13px] object-contain " />
                     </a>
                 </li>

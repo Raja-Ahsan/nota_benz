@@ -58,11 +58,20 @@ class CheckoutController extends Controller
             return response()->json(['message' => 'Cart empty'], 422);
         }
 
-        Stripe::setApiKey(config('services.stripe.secret'));
+        if (! config('services.stripe.enabled', true)) {
+            return response()->json(['message' => __('Stripe payments are currently disabled.')], 422);
+        }
+
+        $secret = config('services.stripe.secret');
+        if (! filled($secret)) {
+            return response()->json(['message' => __('Stripe is not configured. Add keys in Settings → Payment gateway.')], 422);
+        }
+
+        Stripe::setApiKey($secret);
 
         $intent = PaymentIntent::create([
             'amount' => (int) ($cart->total() * 100),
-            'currency' => 'usd',
+            'currency' => strtolower((string) config('services.stripe.currency', 'usd')),
             'metadata' => [
                 'user_id' => Auth::check() ? (string) Auth::id() : 'guest',
                 'cart_id' => (string) $cart->id,

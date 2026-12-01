@@ -2,9 +2,13 @@
 
 @section('content')
 <main class="inner-page artifacts-page">
-    <section class="inner-banner flex items-center justify-center text-center">
+    @php
+        $banner = $sections['banner'] ?? [];
+        $bannerBg = cms_asset(cms_text($banner, 'background_image', 'assets/images/image-08.png'));
+    @endphp
+    <section class="inner-banner flex items-center justify-center text-center" style="--inner-banner-bg: url('{{ $bannerBg }}');">
         <div class="container">
-            <h1 class="inner-banner-hd">Artifacts</h1>
+            <h1 class="inner-banner-hd">{{ cms_text($banner, 'heading', 'Artifacts') }}</h1>
         </div>
     </section>
     <section class="artifacts-sec py-10">

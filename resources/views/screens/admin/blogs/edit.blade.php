@@ -29,6 +29,42 @@
                                 <label class="form-check-label" for="is_published">{{ __('Published') }}</label>
                             </div>
                         </div>
+                        @php
+                            $featuredCount = (int) ($featuredCount ?? 0);
+                            $maxFeaturedBlogs = (int) ($maxFeaturedBlogs ?? 3);
+                            $isCurrentlyFeatured = (bool) ($blog->is_featured ?? false);
+                            $featuredSlotsFull = ! $isCurrentlyFeatured && $featuredCount >= $maxFeaturedBlogs;
+                        @endphp
+                        <div class="col-12 mb-3">
+                            <label class="form-label d-block" for="is_featured">{{ __('Featured Blog') }}</label>
+                            <div class="form-check mt-2">
+                                <input type="hidden" name="is_featured" value="0" @if ($featuredSlotsFull) disabled @endif>
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="is_featured"
+                                    name="is_featured"
+                                    value="1"
+                                    @checked((string) old('is_featured', $isCurrentlyFeatured ? '1' : '0') === '1')
+                                    @if ($featuredSlotsFull) disabled @endif
+                                >
+                                <label class="form-check-label" for="is_featured">
+                                    {{ __('Show this blog on the home page') }}
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">
+                                {{ __('Maximum :max featured blogs (:used/:max used).', [
+                                    'max' => $maxFeaturedBlogs,
+                                    'used' => min($featuredCount, $maxFeaturedBlogs),
+                                ]) }}
+                            </small>
+                            @if ($featuredSlotsFull)
+                                <small class="text-warning d-block mt-1">{{ __('Limit reached — unfeature another blog first.') }}</small>
+                            @endif
+                            @error('is_featured')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
                         <div class="col-12 mb-3">
                             <label class="form-label">{{ __('Title') }} <span class="text-danger">*</span></label>
                             <input type="text" name="title" class="form-control @error('title') is-invalid @enderror" value="{{ old('title', $blog->title) }}" required maxlength="255" />

@@ -13,12 +13,19 @@ inner-site
     $labelClass = 'manrope-font mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--text-color)]';
 @endphp
 
+@php
+    $sections = $sections ?? [];
+    $hero = $sections['hero'] ?? [];
+    $formCopy = $sections['form_copy'] ?? [];
+    $location = $sections['location'] ?? [];
+    $mapQuery = rawurlencode(cms_text($location, 'map_embed_query', 'Charlottesville, VA 22902 USA'));
+@endphp
 <main id="contact-main">
     <section class="relative isolate min-h-[42svh] overflow-hidden sm:min-h-[48svh]" aria-label="{{ __('Contact hero') }}">
         <div class="pointer-events-none absolute inset-0 -z-10">
             <div
                 class="absolute inset-0 h-full w-full bg-cover bg-center bg-no-repeat"
-                style="background-image: url('{{ asset('assets/images/slider-img-02.png') }}');"
+                style="background-image: url('{{ cms_asset(cms_text($hero, 'background_image', 'assets/images/slider-img-02.png')) }}');"
                 role="presentation"
             ></div>
             <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/35" aria-hidden="true"></div>
@@ -30,18 +37,18 @@ inner-site
                 <div class="flex items-center gap-3">
                     <span class="h-px w-8 shrink-0 bg-primary-color" aria-hidden="true"></span>
                     <p class="text-[15px] italic text-white sm:text-[16px]">
-                        <span class="text-secondary manrope-font tracking-[3.6px]">NOTaBENZ</span>
+                        <span class="text-secondary manrope-font tracking-[3.6px]">{{ cms_text($hero, 'scene_label', 'NOTaBENZ') }}</span>
                         <span class="text-primary mx-2 manrope-font" aria-hidden="true">·</span>
-                        <span class="text-white/65 cormorant-font tracking-[1.02px]">Say hello</span>
+                        <span class="text-white/65 cormorant-font tracking-[1.02px]">{{ cms_text($hero, 'scene_rest', 'Say hello') }}</span>
                     </p>
                 </div>
 
                 <h1 class="syne-font text-[36px] font-extrabold uppercase leading-[1.05] tracking-tight text-white sm:text-[48px] md:text-[60px]">
-                    Hello
+                    {{ cms_text($hero, 'heading_line_1', 'Hello') }}
                 </h1>
 
                 <p class="max-w-xl cormorant-font text-[17px] leading-relaxed text-white/80 sm:text-[20px]">
-                    {{ __('Questions, collaborations, or a quiet note — write from the form below. Charlottesville is home base.') }}
+                    {!! cms_html($hero, 'paragraph', __('Questions, collaborations, or a quiet note — write from the form below. Charlottesville is home base.')) !!}
                 </p>
             </div>
         </div>
@@ -51,7 +58,7 @@ inner-site
         <div class="container">
             <div class="mb-10 max-w-2xl">
                 <h2 id="contact-heading" class="syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-secondary">
-                    {{ __('Get in touch') }}
+                    {{ cms_text($formCopy, 'heading', __('Get in touch')) }}
                 </h2>
             </div>
 
@@ -59,12 +66,12 @@ inner-site
                 {{-- Map --}}
                 <div class="flex min-h-[360px] flex-col overflow-hidden border border-[color-mix(in_srgb,var(--text-color)_12%,transparent)] bg-[color-mix(in_srgb,var(--secondary-color)_6%,white)] sm:min-h-[480px]">
                     <div class="border-b border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] px-5 py-4 sm:px-6">
-                        <p class="manrope-font text-[11px] font-bold uppercase tracking-[0.22em] text-secondary">{{ __('Location') }}</p>
-                        <p class="mt-1 manrope-font text-sm text-[var(--text-color)]">Charlottesville, VA 22902 USA</p>
+                        <p class="manrope-font text-[11px] font-bold uppercase tracking-[0.22em] text-secondary">{{ cms_text($location, 'label', __('Location')) }}</p>
+                        <p class="mt-1 manrope-font text-sm text-[var(--text-color)]">{{ cms_text($location, 'address', 'Charlottesville, VA 22902 USA') }}</p>
                         <a
-                            href="mailto:info@notabenz.com"
+                            href="mailto:{{ cms_text($location, 'email', 'info@notabenz.com') }}"
                             class="mt-1 inline-block manrope-font text-sm text-secondary underline-offset-2 hover:underline"
-                        >info@notabenz.com</a>
+                        >{{ cms_text($location, 'email', 'info@notabenz.com') }}</a>
                     </div>
                     <div class="relative min-h-0 flex-1">
                         <iframe
@@ -73,7 +80,7 @@ inner-site
                             loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade"
                             allowfullscreen
-                            src="https://maps.google.com/maps?q=Charlottesville%2C%20VA%2022902%20USA&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                            src="https://maps.google.com/maps?q={{ $mapQuery }}&t=&z=13&ie=UTF8&iwloc=&output=embed"
                         ></iframe>
                     </div>
                 </div>

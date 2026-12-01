@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductCategory;
+use App\Support\CmsPage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,9 @@ class StoreController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('screens.web.artifacts.index', compact('products', 'categories'));
+        $sections = CmsPage::sections('artifacts');
+
+        return view('screens.web.artifacts.index', compact('products', 'categories', 'sections'));
     }
 
     public function filterArtifacts(Request $request): JsonResponse

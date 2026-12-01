@@ -21,6 +21,8 @@ use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
+    private const MAX_FEATURED_PRODUCTS = 4;
+
     public function index()
     {
         $products = Product::query()
@@ -47,13 +49,17 @@ class ProductController extends Controller
         $galleryImages = $product->images
             ->filter(fn (ProductImage $img) => $this->isGalleryImage($img))
             ->values();
+        $featuredCount = $this->featuredProductCount();
+        $maxFeaturedProducts = self::MAX_FEATURED_PRODUCTS;
 
         return view('screens.admin.products.show', compact(
             'product',
             'categories',
             'productTypes',
             'variationAttributes',
-            'galleryImages'
+            'galleryImages',
+            'featuredCount',
+            'maxFeaturedProducts'
         ));
     }
 
@@ -83,13 +89,18 @@ class ProductController extends Controller
             ? $this->buildWooInitialBlocksFromProduct($product, $variationAttributes)
             : [];
 
+        $featuredCount = $this->featuredProductCount();
+        $maxFeaturedProducts = self::MAX_FEATURED_PRODUCTS;
+
         return view('screens.admin.products.edit', compact(
             'product',
             'categories',
             'productTypes',
             'variationAttributes',
             'variationDefinitions',
-            'wooInitialBlocks'
+            'wooInitialBlocks',
+            'featuredCount',
+            'maxFeaturedProducts'
         ));
     }
 
@@ -119,12 +130,17 @@ class ProductController extends Controller
             ],
         ];
 
+        $featuredCount = $this->featuredProductCount();
+        $maxFeaturedProducts = self::MAX_FEATURED_PRODUCTS;
+
         return view('screens.admin.products.create', compact(
             'categories',
             'productTypes',
             'variationAttributes',
             'variationDefinitions',
-            'wooInitialBlocks'
+            'wooInitialBlocks',
+            'featuredCount',
+            'maxFeaturedProducts'
         ));
     }
 
@@ -137,6 +153,7 @@ class ProductController extends Controller
             'slug' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'status' => 'required|in:active,inactive',
+            'is_featured' => 'nullable|boolean',
             'price' => 'nullable|numeric|min:0',
             'from_price' => 'nullable|numeric|min:0',
             'to_price' => 'nullable|numeric|min:0',
@@ -164,8 +181,10 @@ class ProductController extends Controller
 
         $slugSource = $request->filled('slug') ? $request->input('slug') : $request->input('name');
         $slug = $this->uniqueProductSlug((string) $slugSource);
+        $isFeatured = $request->boolean('is_featured');
+        $this->assertFeaturedProductLimit($isFeatured);
 
-        DB::transaction(function () use ($request, $base, $type, $normalizedVariationRows, $rowImageUploads, $slug, $variationAttributes) {
+        DB::transaction(function () use ($request, $base, $type, $normalizedVariationRows, $rowImageUploads, $slug, $variationAttributes, $isFeatured) {
             $price = $type->slug === 'simple' ? $request->input('price') : 0;
 
             $product = Product::create([
@@ -178,6 +197,7 @@ class ProductController extends Controller
                 'to_price' => $type->slug === 'variable' ? $request->input('to_price') : null,
                 'description' => $base['description'],
                 'status' => $base['status'],
+                'is_featured' => $isFeatured,
                 'created_by' => auth()->id(),
             ]);
 
@@ -216,6 +236,7 @@ class ProductController extends Controller
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('products', 'slug')->ignore($product->id)],
             'description' => 'nullable|string',
             'status' => 'required|in:active,inactive',
+            'is_featured' => 'nullable|boolean',
             'price' => 'nullable|numeric|min:0',
             'from_price' => 'nullable|numeric|min:0',
             'to_price' => 'nullable|numeric|min:0',
@@ -242,6 +263,8 @@ class ProductController extends Controller
         $slug = $slugRaw !== ''
             ? $this->uniqueProductSlug($slugRaw, $product->id)
             : $product->slug;
+        $isFeatured = $request->boolean('is_featured');
+        $this->assertFeaturedProductLimit($isFeatured, $product);
 
         $preservedVariationImagePaths = null;
         if ($type->slug === 'variable') {
@@ -252,7 +275,7 @@ class ProductController extends Controller
             );
         }
 
-        DB::transaction(function () use ($request, $base, $type, $normalizedVariationRows, $rowImageUploads, $preservedVariationImagePaths, $product, $slug, $variationAttributes) {
+        DB::transaction(function () use ($request, $base, $type, $normalizedVariationRows, $rowImageUploads, $preservedVariationImagePaths, $product, $slug, $variationAttributes, $isFeatured) {
             $price = $type->slug === 'simple' ? $request->input('price') : 0;
 
             $product->update([
@@ -264,6 +287,7 @@ class ProductController extends Controller
                 'to_price' => $type->slug === 'variable' ? $request->input('to_price') : null,
                 'description' => $base['description'],
                 'status' => $base['status'],
+                'is_featured' => $isFeatured,
                 'updated_by' => auth()->id(),
             ]);
 
@@ -1067,6 +1091,35 @@ class ProductController extends Controller
             $img->update([
                 'sort_order' => $i,
                 'is_primary' => $i === 0,
+            ]);
+        }
+    }
+
+    private function featuredProductCount(?Product $except = null): int
+    {
+        return Product::query()
+            ->where('is_featured', true)
+            ->when($except, fn ($q) => $q->where('id', '!=', $except->id))
+            ->count();
+    }
+
+    private function assertFeaturedProductLimit(bool $wantsFeatured, ?Product $product = null): void
+    {
+        if (! $wantsFeatured) {
+            return;
+        }
+
+        // Already featured product can stay featured without consuming an extra slot.
+        if ($product?->is_featured) {
+            return;
+        }
+
+        if ($this->featuredProductCount($product) >= self::MAX_FEATURED_PRODUCTS) {
+            throw ValidationException::withMessages([
+                'is_featured' => __(
+                    'Only :max products can be featured. Unfeature another product first.',
+                    ['max' => self::MAX_FEATURED_PRODUCTS]
+                ),
             ]);
         }
     }

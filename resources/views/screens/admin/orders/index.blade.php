@@ -57,7 +57,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse ($orders as $order)
+                                        @foreach ($orders as $order)
                                             <tr class="product-removes inbox-data">
                                                 <td>
                                                     <a href="{{ route('orders.show', $order) }}">{{ $order->publicOrderNumber() }}</a>
@@ -102,11 +102,7 @@
                                                     </div>
                                                 </td>
                                             </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="5" class="text-center py-4">{{ __('No orders found') }}</td>
-                                            </tr>
-                                        @endforelse
+                                        @endforeach
                                     </tbody>
                                 </table>
                             </div>
@@ -200,15 +196,20 @@
                 });
             });
 
-            $('#orders-table').DataTable({
-                order: [
-                    [3, 'desc']
-                ],
-                columnDefs: [{
-                    orderable: false,
-                    targets: [2, 4],
-                }],
-            });
+            const $ordersTable = $('#orders-table');
+            if ($ordersTable.length && !$.fn.DataTable.isDataTable($ordersTable)) {
+                $ordersTable.DataTable({
+                    order: [[3, 'desc']],
+                    columnDefs: [{
+                        orderable: false,
+                        targets: [2, 4],
+                    }],
+                    language: {
+                        emptyTable: @json(__('No orders found')),
+                        zeroRecords: @json(__('No matching orders found')),
+                    },
+                });
+            }
         })();
     </script>
 @endpush

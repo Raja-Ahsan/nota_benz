@@ -1,19 +1,24 @@
 <header class="absolute inset-x-0 top-0 z-50 ">
     <div class="container  flex  items-center justify-between gap-4 py-4 px-4 sm:px-6  lg:px-8">
         {{-- Logo --}}
+        @php
+            $brand = $branding ?? branding();
+            $headerLogoLight = cms_asset($brand['header_logo'] ?? null, 'assets/images/logo.png');
+            $headerLogoDark = cms_asset($brand['footer_logo'] ?? null, 'assets/images/logo-dark.png');
+            $useLightLogo = request()->routeIs('home') || request()->routeIs('login') || request()->routeIs('register') || request()->routeIs('password.request') || request()->routeIs('password.reset')
+                || request()->routeIs('carpe-diem') || request()->routeIs('carpediem') || request()->routeIs('artifacts.index') || request()->routeIs('artifacts.show') || request()->routeIs('cart.index') || request()->routeIs('checkout')
+                || request()->routeIs('profile.edit');
+        @endphp
         <a
             href="{{ url('/') }}"
             class="">
-            @if (request()->routeIs('home') || request()->routeIs('login') || request()->routeIs('register') || request()->routeIs('password.request') || request()->routeIs('password.reset')
-            || request()->routeIs('carpe-diem') || request()->routeIs('artifacts.index') || request()->routeIs('artifacts.show') || request()->routeIs('cart.index') || request()->routeIs('checkout')
-            || request()->routeIs('profile.edit')
-            )
-            <img src="{{ asset('assets/images/logo.png') }}" alt="Logo"
+            @if ($useLightLogo)
+            <img src="{{ $headerLogoLight }}" alt="{{ $brand['site_name'] ?? 'Logo' }}"
                 width="180"
                 height="40"
                 class="max-w-[400px] object-contain object-left">
             @else
-            <img src="{{ asset('assets/images/logo-dark.png') }}" alt="Logo"
+            <img src="{{ $headerLogoDark }}" alt="{{ $brand['site_name'] ?? 'Logo' }}"
                 width="180"
                 height="40"
                 class="max-w-[400px] object-contain object-left">

@@ -14,6 +14,7 @@ class Product extends Model
             'price' => 'decimal:2',
             'from_price' => 'decimal:2',
             'to_price' => 'decimal:2',
+            'is_featured' => 'boolean',
         ];
     }
 

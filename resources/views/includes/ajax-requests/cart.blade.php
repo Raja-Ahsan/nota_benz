@@ -131,5 +131,25 @@
         updateQty(id, qty);
     });
 
-   
+    function clampPdpQty(value) {
+        const n = parseInt(value, 10);
+        if (Number.isNaN(n) || n < 1) {
+            return 1;
+        }
+        return Math.min(n, 999);
+    }
+
+    $(document).on('click', '.js-pdp-qty-plus', function() {
+        const $input = $(this).closest('.pdp-qty-stepper').find('input.qty-input');
+        $input.val(clampPdpQty(parseInt($input.val(), 10) + 1));
+    });
+
+    $(document).on('click', '.js-pdp-qty-minus', function() {
+        const $input = $(this).closest('.pdp-qty-stepper').find('input.qty-input');
+        $input.val(clampPdpQty(parseInt($input.val(), 10) - 1));
+    });
+
+    $(document).on('change blur', '.product-buy-box input.qty-input', function() {
+        this.value = clampPdpQty(this.value);
+    });
 </script>

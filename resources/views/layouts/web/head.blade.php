@@ -5,10 +5,15 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>@yield('title') | {{config('app.name', 'Nota Benz')}}</title>
+        @php
+            $brand = $branding ?? branding();
+            $siteName = $brand['site_name'] ?? config('app.name', 'Nota Benz');
+            $favicon = cms_asset($brand['favicon'] ?? null, 'assets/images/fav-icon.png');
+        @endphp
+        <title>@yield('title') | {{ $siteName }}</title>
 
-        <link rel="icon" href="{{ asset('assets/images/fav-icon.png') }}" type="image/png" />
-        <link rel="shortcut icon" href="{{ asset('assets/images/fav-icon.png') }}" type="image/png" />
+        <link rel="icon" href="{{ $favicon }}" type="image/png" />
+        <link rel="shortcut icon" href="{{ $favicon }}" type="image/png" />
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

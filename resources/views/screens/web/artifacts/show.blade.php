@@ -118,16 +118,35 @@
                         </div>
 
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <label class="flex items-center gap-2 text-sm font-medium text-neutral-800">
+                            <div class="flex flex-wrap items-center gap-3 text-sm font-medium text-neutral-800">
                                 <span>{{ __('Quantity') }}</span>
-                                <input
-                                    type="number"
-                                    name="quantity"
-                                    min="1"
-                                    value="1"
-                                    class="qty-input w-20 rounded border border-neutral-300 px-2 py-1.5 text-center text-sm"
-                                >
-                            </label>
+                                <div class="pdp-qty-stepper inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1">
+                                    <button
+                                        type="button"
+                                        class="js-pdp-qty-minus inline-flex h-9 w-9 items-center justify-center rounded-md text-neutral-700 transition hover:bg-white hover:text-[var(--primary-color)]"
+                                        aria-label="{{ __('Decrease quantity') }}"
+                                    >
+                                        <i class="fa-solid fa-minus text-xs" aria-hidden="true"></i>
+                                    </button>
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        min="1"
+                                        max="999"
+                                        value="1"
+                                        inputmode="numeric"
+                                        class="qty-input pdp-qty-input w-14 border-0 bg-transparent px-1 py-1.5 text-center text-sm font-semibold text-[var(--text-color)] outline-none"
+                                        aria-label="{{ __('Quantity') }}"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="js-pdp-qty-plus inline-flex h-9 w-9 items-center justify-center rounded-md text-neutral-700 transition hover:bg-white hover:text-[var(--primary-color)]"
+                                        aria-label="{{ __('Increase quantity') }}"
+                                    >
+                                        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         <button type="button" data-id="{{ $product->id }}" class="add-to-cart btn btn-primary btn-hover mt-2 w-full">{{ __('Add to cart') }}</button>
@@ -172,16 +191,35 @@
                         </div>
 
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <label class="flex items-center gap-2 text-sm font-medium text-neutral-800">
+                            <div class="flex flex-wrap items-center gap-3 text-sm font-medium text-neutral-800">
                                 <span>{{ __('Quantity') }}</span>
-                                <input
-                                    type="number"
-                                    name="quantity"
-                                    min="1"
-                                    value="1"
-                                    class="qty-input w-20 rounded border border-neutral-300 px-2 py-1.5 text-center text-sm"
-                                >
-                            </label>
+                                <div class="pdp-qty-stepper inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1">
+                                    <button
+                                        type="button"
+                                        class="js-pdp-qty-minus inline-flex h-9 w-9 items-center justify-center rounded-md text-neutral-700 transition hover:bg-white hover:text-[var(--primary-color)]"
+                                        aria-label="{{ __('Decrease quantity') }}"
+                                    >
+                                        <i class="fa-solid fa-minus text-xs" aria-hidden="true"></i>
+                                    </button>
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        min="1"
+                                        max="999"
+                                        value="1"
+                                        inputmode="numeric"
+                                        class="qty-input pdp-qty-input w-14 border-0 bg-transparent px-1 py-1.5 text-center text-sm font-semibold text-[var(--text-color)] outline-none"
+                                        aria-label="{{ __('Quantity') }}"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="js-pdp-qty-plus inline-flex h-9 w-9 items-center justify-center rounded-md text-neutral-700 transition hover:bg-white hover:text-[var(--primary-color)]"
+                                        aria-label="{{ __('Increase quantity') }}"
+                                    >
+                                        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         <button type="button" data-id="{{ $product->id }}" class="add-to-cart btn btn-primary btn-hover mt-2 w-full">{{ __('Add to cart') }}</button>

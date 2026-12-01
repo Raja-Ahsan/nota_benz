@@ -17,7 +17,7 @@ inner-site
             <div class="pointer-events-none absolute inset-0 -z-10">
                 <div
                     class="absolute inset-0 h-full w-full bg-cover bg-center bg-no-repeat opacity-90"
-                    style="background-image: url('{{ asset('assets/images/slider-img-03.png') }}');"
+                    style="background-image: url('{{ cms_asset(cms_text(($sections['hero'] ?? null), 'background_image', 'assets/images/slider-img-03.png')) }}');"
                     role="presentation"
                 ></div>
                 <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/35" aria-hidden="true"></div>
@@ -31,7 +31,7 @@ inner-site
                         <span class="text-white/90">Jumps</span>
                     </p> -->
                     <h1 class="syne-font text-[34px] font-extrabold uppercase leading-[1.05] tracking-tight text-white sm:text-[48px] md:text-[56px]">
-                        Jumps
+                        {{ cms_text(($sections['hero'] ?? null), 'heading_line_1', 'Jumps') }}
                     </h1>
                 </div>
             </div>

@@ -36,6 +36,10 @@ return [
     ],
 
     'stripe' => [
+        'enabled' => true,
+        'environment' => env('STRIPE_ENVIRONMENT', 'test'),
+        'currency' => env('STRIPE_CURRENCY', 'usd'),
+        'key' => env('STRIPE_PUBLIC_KEY'),
         'public' => env('STRIPE_PUBLIC_KEY'),
         'secret' => env('STRIPE_SECRET_KEY'),
     ],

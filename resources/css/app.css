@@ -391,7 +391,7 @@ body {
 .quote-banner {
     background:
         linear-gradient(180deg, rgba(26, 26, 26, 0.8) 0%, rgba(26, 26, 26, 0.6) 48.49%, rgba(26, 26, 26, 0.8) 100%),
-        url('../../public/assets/images/khan.jpg');
+        var(--quote-banner-bg, url('../../public/assets/images/khan.jpg'));
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -416,7 +416,10 @@ body {
     font-size: 42px;
 }
 .inner-banner {
-    background: linear-gradient(180deg, rgba(26, 26, 26, 0.8) 0%, rgba(26, 26, 26, 0.6) 48.49%, rgba(26, 26, 26, 0.8) 100%), url('../../public/assets/images/image-08.png') no-repeat center center;
+    background:
+        linear-gradient(180deg, rgba(26, 26, 26, 0.8) 0%, rgba(26, 26, 26, 0.6) 48.49%, rgba(26, 26, 26, 0.8) 100%),
+        var(--inner-banner-bg, url('../../public/assets/images/image-08.png')) no-repeat center center;
+    background-size: cover;
     min-height: 500px;
 }
 .inner-banner-hd {
@@ -519,6 +522,26 @@ body {
 .qty-input:focus {
     outline: 2px solid var(--primary-color);
     outline-offset: 1px;
+}
+
+.pdp-qty-stepper:focus-within {
+    border-color: color-mix(in srgb, var(--primary-color) 55%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 18%, transparent);
+}
+
+.pdp-qty-input:focus {
+    outline: none;
+}
+
+.pdp-qty-input::-webkit-outer-spin-button,
+.pdp-qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.pdp-qty-input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
 }
 
 .product-image {
@@ -629,7 +652,6 @@ body {
         }
       }
       .scenes-sec {
-        background-image: url('../../public/assets/images/carpedeim/banner-02.avif');
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -754,9 +776,6 @@ body {
       
       .gallery-img-wrapper:hover img {
         transform: scale(1.12);
-      }
-      .mi-camino-sec {
-        background-image: url('../../public/assets/images/carpedeim/banner-03.avif');
       }
       .blog-banner-sec {
         background: linear-gradient(180deg, rgba(26, 26, 26, 0.8) 0%, rgba(26, 26, 26, 0.6) 48.49%, rgba(26, 26, 26, 0.8) 100%), url('../../public/assets/images/image-08.png') no-repeat center center/cover;

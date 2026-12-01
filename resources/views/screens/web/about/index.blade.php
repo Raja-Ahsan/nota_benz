@@ -7,13 +7,24 @@ inner-site
 @endpush
 
 @section('content')
+@php
+    $sections = $sections ?? [];
+    $hero = $sections['hero'] ?? [];
+    $tickerSec = $sections['ticker'] ?? [];
+    $glance = $sections['glance'] ?? [];
+    $storySec = $sections['story'] ?? [];
+    $pillarsSec = $sections['pillars'] ?? [];
+    $quoteSec = $sections['quote'] ?? [];
+    $ctaSec = $sections['cta'] ?? [];
+    $pillarItems = cms_list_or_default($pillarsSec, 'items', 'pillars');
+@endphp
 <main id="about-main">
     {{-- Hero --}}
     <section class="relative isolate min-h-[58svh] overflow-hidden sm:min-h-[64svh] lg:min-h-[70svh]" aria-label="{{ __('About hero') }}">
         <div class="pointer-events-none absolute inset-0 -z-10">
             <div
                 class="absolute inset-0 h-full w-full bg-cover bg-center bg-no-repeat"
-                style="background-image: url('{{ asset('assets/images/slider-img-02.png') }}');"
+                style="background-image: url('{{ cms_asset(cms_text($hero, 'background_image', 'assets/images/slider-img-02.png')) }}');"
                 role="presentation"
             ></div>
             <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" aria-hidden="true"></div>
@@ -22,48 +33,43 @@ inner-site
 
         <div class="container relative z-10 flex min-h-[58svh] flex-col justify-center py-20 sm:min-h-[64svh] sm:px-6 sm:py-24 md:py-28 lg:min-h-[70svh] lg:px-8 lg:py-36">
             <div class="max-w-4xl space-y-8 pt-16 sm:pt-20 lg:pt-8">
-                <!-- <p class="manrope-font text-[10px] font-semibold uppercase tracking-[0.28em] text-white/50">
-                    <a href="{{ route('home') }}" class="text-white/60 transition-colors hover:text-primary-color">Home</a>
-                    <span class="mx-2 text-white/30" aria-hidden="true">/</span>
-                    <span class="text-white/90">About</span>
-                </p> -->
-
                 <div class="flex items-center gap-3">
                     <span class="h-px w-8 shrink-0 bg-primary-color" aria-hidden="true"></span>
                     <p class="text-[15px] italic text-white sm:text-[16px]">
-                        <span class="text-secondary manrope-font tracking-[3.6px]">NOTaBENZ</span>
+                        <span class="text-secondary manrope-font tracking-[3.6px]">{{ cms_text($hero, 'scene_label', 'NOTaBENZ') }}</span>
                         <span class="text-primary mx-2 manrope-font" aria-hidden="true">·</span>
-                        <span class="text-white/65 cormorant-font tracking-[1.02px]">Studio & story</span>
+                        <span class="text-white/65 cormorant-font tracking-[1.02px]">{{ cms_text($hero, 'scene_rest', 'Studio & story') }}</span>
                     </p>
                 </div>
 
                 <h1 class="syne-font text-[38px] font-extrabold uppercase leading-[1.02] tracking-tight text-white sm:text-[52px] md:text-[68px] md:tracking-[3px] lg:text-[76px]">
-                    <span class="block">Where words</span>
-                    <span class="block">meet <span class="text-primary-color plarfair-font normal-case italic tracking-normal md:tracking-normal">wonder</span><span class="text-white">.</span></span>
+                    <span class="block">{{ cms_text($hero, 'heading_line_1', 'Where words') }}</span>
+                    <span class="block">{{ cms_text($hero, 'heading_line_2', 'meet') }} <span class="text-primary-color plarfair-font normal-case italic tracking-normal md:tracking-normal">{{ cms_text($hero, 'heading_accent', 'wonder') }}</span><span class="text-white">.</span></span>
                 </h1>
 
                 <div class="max-w-2xl space-y-2 font-sans text-[13px] text-white/60 sm:text-lg">
                     <p class="font-medium leading-relaxed cormorant-font text-[17px] text-white/80 sm:text-[20px] sm:tracking-[0.03em]">
-                        The creative imprint of Mercedes A. Villamán — writing, travel, and visual work in one continuous voice.
+                        {!! cms_html($hero, 'paragraph', 'The creative imprint of Mercedes A. Villamán — writing, travel, and visual work in one continuous voice.') !!}
                     </p>
                     <p class="manrope-font text-[11px] font-bold uppercase tracking-[0.35em] text-primary sm:text-xs">
-                        Purpose-led narrative · Field-tested craft · Editorial calm
+                        {{ cms_text($hero, 'sub_line_1', 'Purpose-led narrative · Field-tested craft · Editorial calm') }}
                     </p>
                 </div>
 
                 <div class="flex flex-col gap-4 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
-                    <a href="#about-story" class="btn btn-primary">
-                        Read our story
+                    <a href="{{ cms_text($hero, 'cta_primary_url', '#about-story') }}" class="btn btn-primary">
+                        {{ cms_text($hero, 'cta_primary_label', 'Read our story') }}
                         <span class="pl-[20px] text-[15px]" aria-hidden="true">↓</span>
                     </a>
-                    <a href="mailto:info@notabenz.com" class="btn secondary-btn border-btn">Work with us</a>
+                    <a href="{{ cms_text($hero, 'cta_secondary_url', 'mailto:info@notabenz.com') }}" class="btn secondary-btn border-btn">{{ cms_text($hero, 'cta_secondary_label', 'Work with us') }}</a>
                 </div>
             </div>
         </div>
     </section>
 
     @php
-        $tickerWords = [
+        $tickerWordsFromCms = collect(cms_list($tickerSec, 'words'))->pluck('word')->filter()->values()->all();
+        $tickerWords = $tickerWordsFromCms !== [] ? $tickerWordsFromCms : [
             __('Authenticity'),
             __('Curiosity'),
             __('Craft'),
@@ -100,34 +106,34 @@ inner-site
     </section>
 
     {{-- At a glance --}}
+    @php
+        $glanceCards = cms_list($glance, 'cards');
+        if ($glanceCards === []) {
+            $glanceCards = [
+                ['number' => '01', 'title' => 'Discipline', 'body' => 'Long-form writing and editorial essays grounded in lived experience.'],
+                ['number' => '02', 'title' => 'Field', 'body' => 'Travel captured as inquiry — notebooks, sketches, photographs, and place-memory.'],
+                ['number' => '03', 'title' => 'Form', 'body' => 'Visual rhythm and tactile media — artifacts that extend the narrative off the page.'],
+            ];
+        }
+    @endphp
     <section class="border-b border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] bg-white py-12 sm:py-14" aria-labelledby="about-glance-heading">
         <div class="container">
             <div class="mx-auto max-w-2xl text-center">
                 <h2 id="about-glance-heading" class="syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-secondary">
-                    At a glance
+                    {{ cms_text($glance, 'heading', 'At a glance') }}
                 </h2>
                 <p class="mt-3 text-lg leading-snug text-dim-black sm:text-xl md:text-2xl plarfair-font">
-                    A single perspective across
-                    <em class="text-secondary not-italic">language, journey, and image</em>
-                    — built for readers who stay.
+                    {{ cms_text($glance, 'intro', 'A single perspective across language, journey, and image — built for readers who stay.') }}
                 </p>
             </div>
             <ul class="mt-12 grid gap-6 sm:grid-cols-3">
-                <li class="rounded-2xl border border-dim-black/10 bg-secondary/5 px-6 py-8 text-center transition-shadow hover:shadow-lg hover:shadow-secondary/25">
-                    <p class="syne-font text-3xl font-extrabold tabular-nums text-dim-black sm:text-4xl">01</p>
-                    <p class="mt-2 manrope-font text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">Discipline</p>
-                    <p class="mt-3 text-sm leading-relaxed text-dim-black/85 cormorant-font sm:text-base">Long-form writing and editorial essays grounded in lived experience.</p>
-                </li>
-                <li class="rounded-2xl border border-dim-black/10 bg-secondary/5 px-6 py-8 text-center transition-shadow hover:shadow-lg hover:shadow-secondary/25">
-                        <p class="syne-font text-3xl font-extrabold tabular-nums text-dim-black sm:text-4xl">02</p>
-                    <p class="mt-2 manrope-font text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">Field</p>
-                    <p class="mt-3 text-sm leading-relaxed text-dim-black/85 cormorant-font sm:text-base">Travel captured as inquiry — notebooks, sketches, photographs, and place-memory.</p>
-                </li>
-                <li class="rounded-2xl border border-dim-black/10 bg-secondary/5 px-6 py-8 text-center transition-shadow hover:shadow-lg hover:shadow-secondary/25">
-                    <p class="syne-font text-3xl font-extrabold tabular-nums text-dim-black sm:text-4xl">03</p>
-                    <p class="mt-2 manrope-font text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">Form</p>
-                    <p class="mt-3 text-sm leading-relaxed text-dim-black/85 cormorant-font sm:text-base">Visual rhythm and tactile media — artifacts that extend the narrative off the page.</p>
-                </li>
+                @foreach ($glanceCards as $card)
+                    <li class="rounded-2xl border border-dim-black/10 bg-secondary/5 px-6 py-8 text-center transition-shadow hover:shadow-lg hover:shadow-secondary/25">
+                        <p class="syne-font text-3xl font-extrabold tabular-nums text-dim-black sm:text-4xl">{{ $card['number'] ?? '' }}</p>
+                        <p class="mt-2 manrope-font text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">{{ $card['title'] ?? '' }}</p>
+                        <p class="mt-3 text-sm leading-relaxed text-dim-black/85 cormorant-font sm:text-base">{{ $card['body'] ?? '' }}</p>
+                    </li>
+                @endforeach
             </ul>
         </div>
     </section>
@@ -188,7 +194,7 @@ inner-site
                             decoding="async"
                         /> -->
                         <img
-                            src="{{ asset('assets/images/client-gif.gif') }}"
+                            src="{{ cms_asset(cms_text($storySec, 'image', 'assets/images/client-gif.gif')) }}"
                             alt="{{ __('Portrait and creative work collage for NOTaBENZ story section') }}"
                             class="h-full w-full object-cover"
                             width="800"
@@ -198,37 +204,35 @@ inner-site
                         />
                     </div>
                         <div class="absolute -bottom-4 -right-2 max-w-[220px] rounded-xl border border-white/20 bg-dim-black px-5 py-4 text-white shadow-lg sm:-bottom-6 sm:-right-4 sm:max-w-[260px] sm:px-6 sm:py-5">
-                        <p class="manrope-font text-[9px] font-bold uppercase tracking-[0.28em] text-primary">Founder</p>
-                        <p class="mt-1 syne-font text-base font-extrabold uppercase leading-tight sm:text-lg">Mercedes A. Villamán</p>
-                        <p class="mt-2 text-xs leading-relaxed text-white/75 cormorant-font sm:text-sm">Writer · Traveler · Artist</p>
+                        <p class="manrope-font text-[9px] font-bold uppercase tracking-[0.28em] text-primary">{{ cms_text($storySec, 'founder_label', 'Founder') }}</p>
+                        <p class="mt-1 syne-font text-base font-extrabold uppercase leading-tight sm:text-lg">{{ cms_text($storySec, 'founder_name', 'Mercedes A. Villamán') }}</p>
+                        <p class="mt-2 text-xs leading-relaxed text-white/75 cormorant-font sm:text-sm">{{ cms_text($storySec, 'founder_role', 'Writer · Traveler · Artist') }}</p>
                     </div>
                 </div>
                 <div class="order-1 space-y-6 lg:order-2">
                     <p class="manrope-font text-[11px] font-bold uppercase tracking-[0.28em] text-secondary">
                         <span class="inline-flex items-center gap-2">
                             <span class="h-px w-8 bg-primary" aria-hidden="true"></span>
-                            Our story
+                            {{ cms_text($storySec, 'kicker', 'Our story') }}
                         </span>
                     </p>
                     <h2 id="about-story-heading" class="text-3xl font-bold leading-[1.12] text-dim-black sm:text-4xl md:text-[2.75rem] plarfair-font">
-                        Dominican roots.
-                        <em class="block font-normal italic text-secondary sm:mt-1">A world-wandering creative practice.</em>
+                        {{ cms_text($storySec, 'heading', 'Dominican roots.') }}
+                        <em class="block font-normal italic text-secondary sm:mt-1">{{ cms_text($storySec, 'heading_accent', 'A world-wandering creative practice.') }}</em>
                     </h2>
                     <div class="space-y-4 text-base leading-[1.8] text-dim-black/90 cormorant-font sm:text-[17px]">
-                        <p>NOTaBENZ is not a billboard — it is a record. It began as a need to weave language, geography, and image into something readers could feel beneath the skin.</p>
-                        <p>Informed by Dominican heritage and sharpened across continents, the work treats every journey as material: overheard rhythms, imperfect light, the moral weight of being a guest in someone else\'s story.</p>
-                        <p>Whether the output is prose, dispatch, exhibit, or letter, the mandate stays the same: respect the reader, honour the subject, leave ego at the crossing.</p>
+                        {!! cms_html($storySec, 'body', '<p>NOTaBENZ is not a billboard — it is a record. It began as a need to weave language, geography, and image into something readers could feel beneath the skin.</p><p>Informed by Dominican heritage and sharpened across continents, the work treats every journey as material: overheard rhythms, imperfect light, the moral weight of being a guest in someone else\'s story.</p><p>Whether the output is prose, dispatch, exhibit, or letter, the mandate stays the same: respect the reader, honour the subject, leave ego at the crossing.</p>') !!}
                     </div>
                     <div class="flex flex-wrap gap-4 pt-2">
-                        <a href="{{ route('home') }}#scroll-story" class="btn btn-primary text-[10px] sm:text-[11px]">
-                            See the scroll story
+                        <a href="{{ cms_text($storySec, 'cta_primary_url', route('home').'#scroll-story') }}" class="btn btn-primary text-[10px] sm:text-[11px]">
+                            {{ cms_text($storySec, 'cta_primary_label', 'See the scroll story') }}
                             <span class="pl-4 text-[14px]" aria-hidden="true">→</span>
                         </a>
                         <a
-                            href="mailto:info@notabenz.com"
+                            href="{{ cms_text($storySec, 'cta_secondary_url', 'mailto:info@notabenz.com') }}"
                             class="btn secondary-btn !text-dim-black border-btn"
                         >
-                            Interview & press
+                            {{ cms_text($storySec, 'cta_secondary_label', 'Interview & press') }}
                         </a>
                     </div>
                 </div>
@@ -270,51 +274,35 @@ inner-site
     <section class="bg-white py-14 sm:py-16 md:py-20 lg:py-28" aria-labelledby="about-pillars-heading">
         <div class="container">
             <div class="mx-auto max-w-3xl text-center">
-                <h2 id="about-pillars-heading" class="syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-secondary">How the work shows up</h2>
+                <h2 id="about-pillars-heading" class="syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-secondary">{{ cms_text($pillarsSec, 'kicker', 'How the work shows up') }}</h2>
                 <p class="mt-4 text-3xl font-bold leading-tight text-dim-black sm:text-4xl plarfair-font">
-                    Three doors into the same house
+                    {{ cms_text($pillarsSec, 'heading', 'Three doors into the same house') }}
                 </p>
                 <p class="mt-4 text-base text-dim-black/78 cormorant-font sm:text-lg">
-                    Each pillar feeds the others — none are silos. Pick an entry; the voice stays consistent.
+                    {{ cms_text($pillarsSec, 'intro', 'Each pillar feeds the others — none are silos. Pick an entry; the voice stays consistent.') }}
                 </p>
             </div>
             <div class="mt-14 grid gap-8 md:grid-cols-3">
-                <article class="group flex flex-col overflow-hidden rounded-2xl border border-dim-black/10 bg-secondary/4 transition-shadow hover:shadow-xl">
-                    <div class="aspect-[16/11] overflow-hidden">
-                        <img src="{{ asset('assets/images/stories-img-02.png') }}" alt="{{ __('Writing and editorial pillar') }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" decoding="async" />
-                    </div>
-                    <div class="flex flex-1 flex-col p-6 sm:p-7">
-                        <p class="manrope-font text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Pillar I</p>
-                        <h3 class="mt-2 syne-font text-lg font-extrabold uppercase text-dim-black">Writing & essays</h3>
-                        <p class="mt-3 flex-1 text-sm leading-relaxed text-dim-black/85 cormorant-font sm:text-[15px]">
-                            Long-form narrative, letters, and editorial pieces that favour texture, research, and moral clarity.
-                        </p>
-                    </div>
-                </article>
-                <article class="group flex flex-col overflow-hidden rounded-2xl border border-dim-black/10 bg-secondary/4 transition-shadow hover:shadow-xl">
-                    <div class="aspect-[16/11] overflow-hidden">
-                        <img src="{{ asset('assets/images/slider-img-03.png') }}" alt="{{ __('Travel dispatches pillar') }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" decoding="async" />
-                    </div>
-                    <div class="flex flex-1 flex-col p-6 sm:p-7">
-                        <p class="manrope-font text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Pillar II</p>
-                        <h3 class="mt-2 syne-font text-lg font-extrabold uppercase text-dim-black">Travel dispatches</h3>
-                        <p class="mt-3 flex-1 text-sm leading-relaxed text-dim-black/85 cormorant-font sm:text-[15px]">
-                            Field notes from borders, cities, and quiet towns — always with consent, context, and cultural humility.
-                        </p>
-                    </div>
-                </article>
-                <article class="group flex flex-col overflow-hidden rounded-2xl border border-dim-black/10 bg-secondary/4 transition-shadow hover:shadow-xl md:col-span-1">
-                    <div class="aspect-[16/11] overflow-hidden">
-                        <img src="{{ asset('assets/images/stories-img-03.png') }}" alt="{{ __('Visual and mixed media pillar') }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" decoding="async" />
-                    </div>
-                    <div class="flex flex-1 flex-col p-6 sm:p-7">
-                        <p class="manrope-font text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Pillar III</p>
-                        <h3 class="mt-2 syne-font text-lg font-extrabold uppercase text-dim-black">Visual & mixed media</h3>
-                        <p class="mt-3 flex-1 text-sm leading-relaxed text-[var(--text-color)]/85 cormorant-font sm:text-[15px]">
-                            Photography, collage, and tactile studies that let colour and line speak when silence is stronger than syntax.
-                        </p>
-                    </div>
-                </article>
+                @foreach ($pillarItems as $pi => $pillar)
+                    <article class="group flex flex-col overflow-hidden rounded-2xl border border-dim-black/10 bg-secondary/4 transition-shadow hover:shadow-xl">
+                        <div class="aspect-[16/11] overflow-hidden">
+                            <img
+                                src="{{ cms_asset($pillar['image'] ?? null, 'assets/images/stories-img-0'.(($pi % 3) + 1).'.png') }}"
+                                alt="{{ $pillar['title'] ?? __('Creative pillar') }}"
+                                class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        </div>
+                        <div class="flex flex-1 flex-col p-6 sm:p-7">
+                            <p class="manrope-font text-[10px] font-bold uppercase tracking-[0.3em] text-primary">{{ $pillar['label'] ?? __('Pillar') }}</p>
+                            <h3 class="mt-2 syne-font text-lg font-extrabold uppercase text-dim-black">{{ $pillar['title'] ?? '' }}</h3>
+                            <p class="mt-3 flex-1 text-sm leading-relaxed text-dim-black/85 cormorant-font sm:text-[15px]">
+                                {{ $pillar['body'] ?? '' }}
+                            </p>
+                        </div>
+                    </article>
+                @endforeach
             </div>
         </div>
     </section>
@@ -349,11 +337,14 @@ inner-site
         </div>
     </section>
 
-    <section class="quote-banner" aria-label="{{ __('Featured quote') }}">
+    @php
+        $quoteBg = cms_asset(cms_text($quoteSec, 'background_image', 'assets/images/khan.jpg'));
+    @endphp
+    <section class="quote-banner" aria-label="{{ __('Featured quote') }}" style="--quote-banner-bg: url('{{ $quoteBg }}');">
         <div class="quote-banner__inner">
             <blockquote class="quote-banner__quote">
-                <p class="quote-banner__text">Identity is not given. It is built — word by deliberate word.</p>
-                <footer class="quote-banner__attribution tracking-[2.98px]">— Mercedes A. Villamán</footer>
+                <div class="quote-banner__text">{!! cms_html($quoteSec, 'text', 'Identity is not given. It is built — word by deliberate word.') !!}</div>
+                <footer class="quote-banner__attribution tracking-[2.98px]">{{ cms_text($quoteSec, 'attribution', '— Mercedes A. Villamán') }}</footer>
             </blockquote>
         </div>
     </section>
@@ -393,22 +384,22 @@ inner-site
                 <div class="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl" aria-hidden="true"></div>
                 <div class="relative max-w-xl space-y-3">
                     <h2 id="about-cta-heading" class="syne-font text-2xl font-extrabold uppercase leading-tight tracking-tight text-[var(--text-color)] sm:text-3xl">
-                        {{ __('Stay with the narrative') }}
+                        {{ cms_text($ctaSec, 'heading', __('Stay with the narrative')) }}
                     </h2>
                     <p class="text-base text-[var(--text-color)]/78 cormorant-font sm:text-lg">
-                        {{ __('Return to the full journey on the home page, or send a note if you\'re imagining something together.') }}
+                        {!! cms_html($ctaSec, 'paragraph', __('Return to the full journey on the home page, or send a note if you\'re imagining something together.')) !!}
                     </p>
                 </div>
                 <div class="relative mt-8 flex shrink-0 flex-col gap-4 sm:flex-row md:mt-0">
-                    <a href="{{ route('home') }}" class="btn btn-primary">
-                        Back to home
+                    <a href="{{ cms_text($ctaSec, 'cta_primary_url', route('home')) }}" class="btn btn-primary">
+                        {{ cms_text($ctaSec, 'cta_primary_label', 'Back to home') }}
                         <span class="pl-[20px] text-[15px]" aria-hidden="true">→</span>
                     </a>
                     <a
-                        href="mailto:info@notabenz.com"
+                        href="{{ cms_text($ctaSec, 'cta_secondary_url', 'mailto:info@notabenz.com') }}"
                         class="btn btn-secondary border-btn"
                     >
-                        Email the studio
+                        {{ cms_text($ctaSec, 'cta_secondary_label', 'Email the studio') }}
                     </a>
                 </div>
             </div>

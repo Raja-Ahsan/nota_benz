@@ -4,12 +4,15 @@ use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductCategoryController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CartItemController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -18,6 +21,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StoreController;
+use App\Support\CmsPage;
 use Illuminate\Support\Facades\Route;
 // web routes
 
@@ -29,15 +33,15 @@ Route::get('/jumps/{slug}', [BlogController::class, 'show'])
     ->name('blog.show');
 
 Route::get('/identity', function () {
-    return view('screens.web.about.index');
+    return view('screens.web.about.index', ['sections' => CmsPage::sections('identity')]);
 })->name('about');
 
 Route::get('/carpediem', function () {
-    return view('screens.web.carpe-diem.index');
+    return view('screens.web.carpe-diem.index', ['sections' => CmsPage::sections('carpediem')]);
 })->name('carpediem');
 
 Route::get('/journey', function () {
-    return view('screens.web.journey.index');
+    return view('screens.web.journey.index', ['sections' => CmsPage::sections('journey')]);
 })->name('journey');
 
 Route::get('/hello', [ContactController::class, 'index'])->name('hello');
@@ -110,6 +114,23 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/newsletter-subscribers', [NewsletterSubscriberController::class, 'index'])->name('newsletter-subscribers.index');
     Route::delete('/newsletter-subscribers/{newsletterSubscriber}', [NewsletterSubscriberController::class, 'destroy'])->name('newsletter-subscribers.destroy');
+
+    Route::get('/pages', [PageController::class, 'index'])->name('pages.index');
+    Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
+    Route::post('/pages', [PageController::class, 'store'])->name('pages.store');
+    Route::post('/pages/media-upload', [PageController::class, 'uploadMedia'])->name('pages.media-upload');
+    Route::get('/pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
+    Route::put('/pages/{page}', [PageController::class, 'update'])->name('pages.update');
+    Route::delete('/pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
+
+    Route::get('/settings/branding', [SettingsController::class, 'branding'])->name('settings.branding');
+    Route::put('/settings/branding', [SettingsController::class, 'updateBranding'])->name('settings.branding.update');
+    Route::get('/settings/smtp', [SettingsController::class, 'smtp'])->name('settings.smtp');
+    Route::put('/settings/smtp', [SettingsController::class, 'updateSmtp'])->name('settings.smtp.update');
+    Route::get('/settings/payment-gateway', [SettingsController::class, 'paymentGateway'])->name('settings.payment-gateway');
+    Route::put('/settings/payment-gateway', [SettingsController::class, 'updatePaymentGateway'])->name('settings.payment-gateway.update');
+    Route::post('/settings/payment-gateway/verify', [SettingsController::class, 'verifyPaymentGateway'])->name('settings.payment-gateway.verify');
+    Route::post('/settings/media-upload', [SettingsController::class, 'uploadMedia'])->name('settings.media-upload');
 });
 
 Route::prefix('admin')->middleware(['auth', 'role:user'])->group(function () {});
@@ -119,3 +140,8 @@ Route::prefix('admin')->middleware(['auth', 'role:admin|user'])->group(function 
 });
 
 require __DIR__.'/auth.php';
+
+/** Custom CMS pages (must stay last so fixed routes win). */
+Route::get('/{slug}', [CmsPageController::class, 'show'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('cms.page');
