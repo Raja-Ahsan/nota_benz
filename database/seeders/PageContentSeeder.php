@@ -90,10 +90,10 @@ class PageContentSeeder extends Seeder
                     continue;
                 }
 
-                // Additive: restore missing/empty keys only.
+                // Additive: only add keys the admin never saved (do not refill cleared fields).
                 $merged = is_array($existing->content) ? $existing->content : [];
                 foreach ($fullContent as $key => $value) {
-                    if (! array_key_exists($key, $merged) || $this->isEmptyContentValue($merged[$key])) {
+                    if (! array_key_exists($key, $merged)) {
                         $merged[$key] = $value;
                     }
                 }
@@ -105,19 +105,6 @@ class PageContentSeeder extends Seeder
                 ]);
             }
         }
-    }
-
-    private function isEmptyContentValue(mixed $value): bool
-    {
-        if ($value === null || $value === '') {
-            return true;
-        }
-
-        if (is_array($value)) {
-            return $value === [];
-        }
-
-        return false;
     }
 
     /**
@@ -373,10 +360,55 @@ class PageContentSeeder extends Seeder
                             ],
                         ],
                     ],
+                    'milestones' => [
+                        'kicker' => 'The thread',
+                        'heading' => 'Milestones along the path',
+                        'intro' => 'Not a résumé — a spine. Each chapter taught a different skill in listening.',
+                        'items' => [
+                            [
+                                'title' => 'Roots & language',
+                                'body' => 'Growing up with Dominican cadence, books smuggled in backpacks, and the sense that stories could be shelter.',
+                            ],
+                            [
+                                'title' => 'Crossings',
+                                'body' => 'Travel reframed as fieldwork — collecting detail, doubt, and gratitude in equal measure.',
+                            ],
+                            [
+                                'title' => 'NOTaBENZ takes shape',
+                                'body' => 'The imprint becomes a home for one voice across essays, letters, and visual studies.',
+                            ],
+                            [
+                                'title' => 'Today',
+                                'body' => 'Ongoing projects, guest collaborations, and readers who return for the slow burn rather than the hot take.',
+                            ],
+                        ],
+                    ],
                     'quote' => [
                         'text' => 'Identity is not given. It is built — word by deliberate word.',
                         'attribution' => '— Mercedes A. Villamán',
                         'background_image' => 'assets/images/khan.jpg',
+                    ],
+                    'faq' => [
+                        'kicker' => 'Questions',
+                        'heading' => 'Before you dive in',
+                        'items' => [
+                            [
+                                'question' => 'What is NOTaBENZ?',
+                                'answer' => 'A creative imprint led by Mercedes A. Villamán — a meeting point for literary work, travel narrative, and visual exploration.',
+                            ],
+                            [
+                                'question' => 'Is this a brand or a person?',
+                                'answer' => 'Both, intentionally. The name holds the work; the work is inseparable from the life behind it.',
+                            ],
+                            [
+                                'question' => 'Do you take commissions or collaborations?',
+                                'answer' => 'Select editorial, travel, and visual partnerships are welcome. Reach out with context, timeline, and what success looks like for you.',
+                            ],
+                            [
+                                'question' => 'Where should a new reader start?',
+                                'answer' => 'Begin with the scroll story on the home page, then follow the medium that pulls you — prose, field notes, or image.',
+                            ],
+                        ],
                     ],
                     'cta' => [
                         'heading' => 'Walk with us',

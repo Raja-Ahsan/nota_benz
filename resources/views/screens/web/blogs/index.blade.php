@@ -8,11 +8,15 @@ inner-site
 @endpush
 
 @section('content')
+@php
+    $sections = $sections ?? [];
+@endphp
     <main
         id="blog-index"
         class="bg-[var(--white-color)] text-[var(--text-color)]"
         data-posts-url="{{ route('blog.posts', [], false) }}"
         data-index-url="{{ route('blog.index', [], false) }}">
+@if (cms_section_enabled($sections, 'hero'))
         <section class="relative isolate overflow-hidden border-b border-black/5" aria-label="{{ __('Journal hero') }}">
             <div class="pointer-events-none absolute inset-0 -z-10">
                 <div
@@ -36,6 +40,7 @@ inner-site
                 </div>
             </div>
         </section>
+@endif
 
         <section class="container py-12 sm:py-16 lg:py-20" aria-label="{{ __('Posts') }}">
             <div

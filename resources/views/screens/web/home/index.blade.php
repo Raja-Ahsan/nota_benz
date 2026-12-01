@@ -14,6 +14,7 @@
     $heroVideo = cms_asset(cms_text($hero, 'background_video', 'assets/video/hero-section-bg-video.mp4'));
 @endphp
 <main class="">
+@if (cms_section_enabled($sections, 'hero'))
     {{-- Hero: video background; header (fixed) is visually on top of this section --}}
     <section class="relative isolate min-h-svh overflow-hidden" aria-label="{{ __('Hero') }}">
         {{-- Background video --}}
@@ -84,6 +85,8 @@
             </div>
         </div>
     </section>
+@endif
+@if (cms_section_enabled($sections, 'ticker'))
     <!-- slider section -->
     @php
     $tickerWordsFromCms = collect(cms_list($tickerSec, 'words'))->pluck('word')->filter()->values()->all();
@@ -122,7 +125,9 @@
             @endforeach
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'scroll_story'))
     @php
     $cmsSlides = cms_list($scrollStory, 'slides');
     $defaultStoryImages = [
@@ -276,7 +281,9 @@
             </div>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'quote'))
     {{-- Editorial quote banner (styles: resources/css/app.css `.quote-banner*`) --}}
     @php
         $quoteBg = cms_asset(cms_text($quoteSec, 'background_image', 'assets/images/khan.jpg'));
@@ -294,7 +301,9 @@
             </blockquote>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'stories_field'))
     {{-- Stories from the Field (styles: resources/css/app.css `.stories-field*`) --}}
     <section class="stories-field" aria-labelledby="stories-field-heading">
         <div class="container">
@@ -363,7 +372,9 @@
             </div>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'identity_artifacts'))
     {{-- SCENE IV — Identity Artifacts (styles: resources/css/app.css `.identity-artifacts*`) --}}
     <section class="identity-artifacts relative" aria-labelledby="identity-artifacts-heading">
         <div class="container">
@@ -430,9 +441,9 @@
             </div>
         </div>
     </section>
+@endif
 
-
-
+@if (cms_section_enabled($sections, 'insta_gallery'))
     @php
         $instaSec = $sections['insta_gallery'] ?? [];
         $instaTopImages = collect(cms_list_or_default($instaSec, 'top_images', 'insta_gallery'))->pluck('src')->filter()->values()->all();
@@ -484,7 +495,9 @@
             </div>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'newsletter'))
     {{-- Newsletter / inner circle --}}
     <section
         class="newsletter-section relative isolate overflow-hidden"
@@ -535,7 +548,9 @@
             <div class="w-full max-w-[367px] mx-auto border-t border-2 border-white/10"></div>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'scene_v'))
     {{-- Scene V — connection CTA --}}
     @php
         $sceneSocials = cms_list($sceneV, 'socials');
@@ -619,6 +634,7 @@
             </ul>
         </div>
     </section>
+@endif
 </main>
 
 <script>

@@ -68,7 +68,7 @@ class Page extends Model
     public function sectionMap(): array
     {
         return $this->sections
-            ->where('is_enabled', true)
+            ->filter(fn (PageSection $section) => (bool) $section->is_enabled)
             ->mapWithKeys(fn (PageSection $section) => [
                 $section->type => is_array($section->content) ? $section->content : [],
             ])

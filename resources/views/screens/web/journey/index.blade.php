@@ -28,6 +28,7 @@ inner-site
     $expectCaption = cms_text($expectSec, 'caption', cms_text($chaptersSec, 'side_caption', '“Every road walked is a sentence written.” — carry that line with you through the scroll story.'));
 @endphp
 <main id="journey-main">
+@if (cms_section_enabled($sections, 'hero'))
     {{-- Hero --}}
     <section class="relative isolate min-h-[58svh] overflow-hidden sm:min-h-[64svh] lg:min-h-[70svh]" aria-label="{{ __('Journey hero') }}">
         <div class="pointer-events-none absolute inset-0 -z-10">
@@ -74,7 +75,9 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'ticker'))
     <section class="home-ticker overflow-hidden bg-secondary py-4 shadow-inner" aria-label="{{ __('Journey tagline scroll') }}">
         <div class="home-ticker-track" role="presentation">
             @foreach (['a', 'b'] as $copy)
@@ -91,7 +94,9 @@ inner-site
             @endforeach
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'map'))
     {{-- How the journey reads --}}
     <section class="border-b border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] bg-white py-12 sm:py-14 md:py-16" aria-labelledby="journey-map-heading">
         <div class="container">
@@ -118,7 +123,9 @@ inner-site
             </ul>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'chapters'))
     {{-- Chapters --}}
     <section id="journey-chapters" class="scroll-mt-24 bg-[color-mix(in_srgb,var(--secondary-color)_6%,white)] py-14 sm:py-16 md:py-20 lg:py-28" aria-labelledby="journey-chapters-heading">
         <div class="container">
@@ -166,7 +173,9 @@ inner-site
             </ol>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'milestones'))
     {{-- Timeline strip --}}
     <section class="bg-[var(--text-color)] py-14 text-white sm:py-16 md:py-20" aria-labelledby="journey-timeline-heading">
         <div class="container">
@@ -175,9 +184,12 @@ inner-site
                 <p class="mt-3 text-2xl font-bold leading-tight sm:text-3xl plarfair-font">
                     {{ cms_text($milestonesSec, 'heading', 'Rhythm of the work') }}
                 </p>
-                <p class="mt-4 text-sm leading-relaxed text-white/75 cormorant-font sm:text-base">
-                    {{ cms_text($milestonesSec, 'intro', 'Not a calendar of hype — a sequence of commitments that keep the journey honest.') }}
-                </p>
+                @php $milestonesIntro = cms_text($milestonesSec, 'intro', 'Not a calendar of hype — a sequence of commitments that keep the journey honest.'); @endphp
+                @if ($milestonesIntro !== '')
+                    <p class="mt-4 text-sm leading-relaxed text-white/75 cormorant-font sm:text-base">
+                        {{ $milestonesIntro }}
+                    </p>
+                @endif
             </div>
             <ol class="relative mx-auto mt-12 max-w-3xl border-l-2 border-primary/35 pl-8 sm:pl-10">
                 @foreach ($milestones as $idx => $row)
@@ -191,7 +203,9 @@ inner-site
             </ol>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'expect'))
     {{-- Split: what to expect + CTA list --}}
     <section class="bg-white py-14 sm:py-16 md:py-20 lg:py-28" aria-labelledby="journey-expect-heading">
         <div class="container">
@@ -241,7 +255,9 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'quote'))
     @php
         $quoteBg = cms_asset(cms_text($quoteSec, 'background_image', 'assets/images/khan.jpg'));
     @endphp
@@ -253,7 +269,9 @@ inner-site
             </blockquote>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'cta'))
     {{-- Closing CTA --}}
     <section class="border-t border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] bg-[color-mix(in_srgb,var(--secondary-color)_8%,white)] py-14 sm:py-16 md:py-20" aria-labelledby="journey-cta-heading">
         <div class="container">
@@ -283,5 +301,6 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 </main>
 @endsection

@@ -48,7 +48,7 @@ Defined in `app/Support/PageTemplates.php`. Field schemas in `app/Support/Sectio
 |----------|------|----------|
 | `default` | custom `/{slug}` | hero, body (full-width), quote, cta |
 | `home` | `home` | hero, ticker, scroll_story, quote, stories_field, identity_artifacts, insta_gallery, newsletter, scene_v |
-| `identity` | `identity` | hero, ticker, glance, story, pillars, quote, cta |
+| `identity` | `identity` | hero, ticker, glance, story, pillars, milestones, quote, faq, cta |
 | `journey` | `journey` | hero, ticker, map, chapters, milestones, expect, quote, cta |
 | `carpediem` | `carpediem` | hero, animated_slider, parallax, scenes, triple_slider |
 | `hello` | `hello` | hero, form_copy, location |

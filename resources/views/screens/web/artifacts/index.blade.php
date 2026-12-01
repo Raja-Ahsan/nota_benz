@@ -1,16 +1,21 @@
 @extends('layouts.web.master')
 
 @section('content')
+@php
+    $sections = $sections ?? [];
+@endphp
 <main class="inner-page artifacts-page">
     @php
         $banner = $sections['banner'] ?? [];
         $bannerBg = cms_asset(cms_text($banner, 'background_image', 'assets/images/image-08.png'));
     @endphp
+@if (cms_section_enabled($sections, 'banner'))
     <section class="inner-banner flex items-center justify-center text-center" style="--inner-banner-bg: url('{{ $bannerBg }}');">
         <div class="container">
             <h1 class="inner-banner-hd">{{ cms_text($banner, 'heading', 'Artifacts') }}</h1>
         </div>
     </section>
+@endif
     <section class="artifacts-sec py-10">
         <div class="grid grid-cols-6 gap-6 px-3">
             <aside class="artifacts-filter col-span-6 md:col-span-1">

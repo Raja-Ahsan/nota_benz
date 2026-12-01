@@ -15,9 +15,8 @@
 <div class="sidebar-wrapper" data-sidebar-layout="stroke-svg">
     <div class="logo-wrapper">
         <a href="">
-            <img class="img-fluid for-light" src="{{ asset('assets/images/logo-dark.png') }}" alt="" style="max-width: 200px" />
-            <img class="img-fluid for-dark" src="{{ asset('assets/images/logo.png') }}" alt=""
-                style="max-width: 200px" />
+            <img class="img-fluid for-light admin-sidebar-logo" src="{{ asset('assets/images/new-logo-light.png') }}" alt="NOTaBENZ" />
+            <img class="img-fluid for-dark admin-sidebar-logo" src="{{ asset('assets/images/new-logo-dark.png') }}" alt="NOTaBENZ" />
         </a>
         <div class="back-btn"><i class="fa-solid fa-angle-left"></i></div>
         {{-- <div class="toggle-sidebar">

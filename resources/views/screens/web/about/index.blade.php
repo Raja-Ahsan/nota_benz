@@ -14,11 +14,16 @@ inner-site
     $glance = $sections['glance'] ?? [];
     $storySec = $sections['story'] ?? [];
     $pillarsSec = $sections['pillars'] ?? [];
+    $milestonesSec = $sections['milestones'] ?? [];
     $quoteSec = $sections['quote'] ?? [];
+    $faqSec = $sections['faq'] ?? [];
     $ctaSec = $sections['cta'] ?? [];
     $pillarItems = cms_list_or_default($pillarsSec, 'items', 'pillars');
+    $milestoneItems = cms_list_or_default($milestonesSec, 'items', 'milestones');
+    $faqItems = cms_list_or_default($faqSec, 'items', 'faq');
 @endphp
 <main id="about-main">
+@if (cms_section_enabled($sections, 'hero'))
     {{-- Hero --}}
     <section class="relative isolate min-h-[58svh] overflow-hidden sm:min-h-[64svh] lg:min-h-[70svh]" aria-label="{{ __('About hero') }}">
         <div class="pointer-events-none absolute inset-0 -z-10">
@@ -66,7 +71,9 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'ticker'))
     @php
         $tickerWordsFromCms = collect(cms_list($tickerSec, 'words'))->pluck('word')->filter()->values()->all();
         $tickerWords = $tickerWordsFromCms !== [] ? $tickerWordsFromCms : [
@@ -104,17 +111,13 @@ inner-site
             @endforeach
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'glance'))
     {{-- At a glance --}}
     @php
-        $glanceCards = cms_list($glance, 'cards');
-        if ($glanceCards === []) {
-            $glanceCards = [
-                ['number' => '01', 'title' => 'Discipline', 'body' => 'Long-form writing and editorial essays grounded in lived experience.'],
-                ['number' => '02', 'title' => 'Field', 'body' => 'Travel captured as inquiry — notebooks, sketches, photographs, and place-memory.'],
-                ['number' => '03', 'title' => 'Form', 'body' => 'Visual rhythm and tactile media — artifacts that extend the narrative off the page.'],
-            ];
-        }
+        $glanceCards = cms_list_or_default($glance, 'cards', 'glance');
+        $glanceIntro = cms_text($glance, 'intro', 'A single perspective across language, journey, and image — built for readers who stay.');
     @endphp
     <section class="border-b border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] bg-white py-12 sm:py-14" aria-labelledby="about-glance-heading">
         <div class="container">
@@ -122,9 +125,11 @@ inner-site
                 <h2 id="about-glance-heading" class="syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-secondary">
                     {{ cms_text($glance, 'heading', 'At a glance') }}
                 </h2>
-                <p class="mt-3 text-lg leading-snug text-dim-black sm:text-xl md:text-2xl plarfair-font">
-                    {{ cms_text($glance, 'intro', 'A single perspective across language, journey, and image — built for readers who stay.') }}
-                </p>
+                @if ($glanceIntro !== '')
+                    <p class="mt-3 text-lg leading-snug text-dim-black sm:text-xl md:text-2xl plarfair-font">
+                        {{ $glanceIntro }}
+                    </p>
+                @endif
             </div>
             <ul class="mt-12 grid gap-6 sm:grid-cols-3">
                 @foreach ($glanceCards as $card)
@@ -137,6 +142,7 @@ inner-site
             </ul>
         </div>
     </section>
+@endif
 
     {{-- Mission & vision --}}
     <section class="bg-[color-mix(in_srgb,var(--secondary-color)_6%,white)] py-14 sm:py-16 md:py-20 lg:py-28" aria-labelledby="about-mission-heading">
@@ -178,6 +184,7 @@ inner-site
         </div>
     </section>
 
+@if (cms_section_enabled($sections, 'story'))
     {{-- Story + image --}}
     <section id="about-story" class="scroll-mt-24 bg-white py-14 sm:py-16 md:py-20 lg:py-28" aria-labelledby="about-story-heading">
         <div class="container">
@@ -239,6 +246,7 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 
     {{-- Values --}}
     <section class="border-y border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] bg-[color-mix(in_srgb,var(--secondary-color)_6%,white)] py-14 sm:py-16 md:py-20" aria-labelledby="about-values-heading">
@@ -270,6 +278,7 @@ inner-site
         </div>
     </section>
 
+@if (cms_section_enabled($sections, 'pillars'))
     {{-- Creative pillars --}}
     <section class="bg-white py-14 sm:py-16 md:py-20 lg:py-28" aria-labelledby="about-pillars-heading">
         <div class="container">
@@ -278,9 +287,12 @@ inner-site
                 <p class="mt-4 text-3xl font-bold leading-tight text-dim-black sm:text-4xl plarfair-font">
                     {{ cms_text($pillarsSec, 'heading', 'Three doors into the same house') }}
                 </p>
-                <p class="mt-4 text-base text-dim-black/78 cormorant-font sm:text-lg">
-                    {{ cms_text($pillarsSec, 'intro', 'Each pillar feeds the others — none are silos. Pick an entry; the voice stays consistent.') }}
-                </p>
+                @php $pillarsIntro = cms_text($pillarsSec, 'intro', 'Each pillar feeds the others — none are silos. Pick an entry; the voice stays consistent.'); @endphp
+                @if ($pillarsIntro !== '')
+                    <p class="mt-4 text-base text-dim-black/78 cormorant-font sm:text-lg">
+                        {{ $pillarsIntro }}
+                    </p>
+                @endif
             </div>
             <div class="mt-14 grid gap-8 md:grid-cols-3">
                 @foreach ($pillarItems as $pi => $pillar)
@@ -306,37 +318,57 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 
-    {{-- Timeline --}}
+@if (cms_section_enabled($sections, 'milestones'))
+    {{-- The Thread / Timeline --}}
+    @php
+        $milestonesHeading = cms_text($milestonesSec, 'heading', 'Milestones along the path');
+        $milestonesIntro = cms_text($milestonesSec, 'intro', 'Not a résumé — a spine. Each chapter taught a different skill in listening.');
+    @endphp
     <section class="bg-[var(--text-color)] py-14 text-white sm:py-16 md:py-20 lg:py-28" aria-labelledby="about-timeline-heading">
         <div class="container">
             <div class="max-w-xl">
-                <h2 id="about-timeline-heading" class="syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-primary">The thread</h2>
-                <p class="mt-3 text-2xl font-bold leading-tight sm:text-3xl md:text-4xl plarfair-font">
-                    Milestones along the path
-                </p>
-                <p class="mt-4 text-sm leading-relaxed text-white/72 cormorant-font sm:text-base">
-                    Not a résumé — a spine. Each chapter taught a different skill in listening.
-                </p>
+                <h2 id="about-timeline-heading" class="syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-primary">
+                    {{ cms_text($milestonesSec, 'kicker', 'The thread') }}
+                </h2>
+                @if ($milestonesHeading !== '')
+                    <p class="mt-3 text-2xl font-bold leading-tight sm:text-3xl md:text-4xl plarfair-font">
+                        {{ $milestonesHeading }}
+                    </p>
+                @endif
+                @if ($milestonesIntro !== '')
+                    <p class="mt-4 text-sm leading-relaxed text-white/72 cormorant-font sm:text-base">
+                        {{ $milestonesIntro }}
+                    </p>
+                @endif
             </div>
-            <ol class="relative mx-auto mt-14 max-w-3xl border-l-2 border-primary/35 pl-8 sm:pl-10">
-                @foreach ([
-                    ['t' => __('Roots & language'), 'd' => __('Growing up with Dominican cadence, books smuggled in backpacks, and the sense that stories could be shelter.')],
-                    ['t' => __('Crossings'), 'd' => __('Travel reframed as fieldwork — collecting detail, doubt, and gratitude in equal measure.')],
-                    ['t' => __('NOTaBENZ takes shape'), 'd' => __('The imprint becomes a home for one voice across essays, letters, and visual studies.')],
-                    ['t' => __('Today'), 'd' => __('Ongoing projects, guest collaborations, and readers who return for the slow burn rather than the hot take.')],
-                ] as $i => $item)
-                    <li class="relative pb-12 last:pb-0">
-                        <span class="absolute -left-[21px] top-1.5 flex h-3 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--text-color)] bg-primary sm:-left-[25px] sm:top-2" aria-hidden="true"></span>
-                        <p class="manrope-font text-[10px] font-bold uppercase tracking-[0.28em] text-primary/90">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</p>
-                        <h3 class="mt-2 syne-font text-lg font-extrabold  tracking-tight sm:text-xl">{{ $item['t'] }}</h3>
-                        <p class="mt-2 max-w-prose text-sm leading-relaxed text-white/78 cormorant-font sm:text-[15px]">{{ $item['d'] }}</p>
-                    </li>
-                @endforeach
-            </ol>
+            @if (count($milestoneItems) > 0)
+                <ol class="relative mx-auto mt-14 max-w-3xl border-l-2 border-primary/35 pl-8 sm:pl-10">
+                    @foreach ($milestoneItems as $i => $item)
+                        @php
+                            $title = trim((string) ($item['title'] ?? ''));
+                            $body = trim((string) ($item['body'] ?? ''));
+                        @endphp
+                        @continue($title === '' && $body === '')
+                        <li class="relative pb-12 last:pb-0">
+                            <span class="absolute -left-[21px] top-1.5 flex h-3 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--text-color)] bg-primary sm:-left-[25px] sm:top-2" aria-hidden="true"></span>
+                            <p class="manrope-font text-[10px] font-bold uppercase tracking-[0.28em] text-primary/90">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</p>
+                            @if ($title !== '')
+                                <h3 class="mt-2 syne-font text-lg font-extrabold  tracking-tight sm:text-xl">{{ $title }}</h3>
+                            @endif
+                            @if ($body !== '')
+                                <p class="mt-2 max-w-prose text-sm leading-relaxed text-white/78 cormorant-font sm:text-[15px]">{{ $body }}</p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'quote'))
     @php
         $quoteBg = cms_asset(cms_text($quoteSec, 'background_image', 'assets/images/khan.jpg'));
     @endphp
@@ -348,35 +380,48 @@ inner-site
             </blockquote>
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'faq'))
     {{-- FAQ --}}
     <section class="bg-white py-14 sm:py-16 md:py-20" aria-labelledby="about-faq-heading">
         <div class="container max-w-3xl">
-            <h2 id="about-faq-heading" class="text-center syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-secondary">Questions</h2>
-            <p class="mt-3 text-center text-2xl font-bold text-[var(--text-color)] sm:text-3xl plarfair-font">
-                Before you dive in
-            </p>
-            <div class="mt-10 divide-y divide-[color-mix(in_srgb,var(--text-color)_12%,transparent)] border-y border-[color-mix(in_srgb,var(--text-color)_12%,transparent)]">
-                @foreach ([
-                    ['q' => __('What is NOTaBENZ?'), 'a' => __('A creative imprint led by Mercedes A. Villamán — a meeting point for literary work, travel narrative, and visual exploration.')],
-                    ['q' => __('Is this a brand or a person?'), 'a' => __('Both, intentionally. The name holds the work; the work is inseparable from the life behind it.')],
-                    ['q' => __('Do you take commissions or collaborations?'), 'a' => __('Select editorial, travel, and visual partnerships are welcome. Reach out with context, timeline, and what success looks like for you.')],
-                    ['q' => __('Where should a new reader start?'), 'a' => __('Begin with the scroll story on the home page, then follow the medium that pulls you — prose, field notes, or image.')],
-                ] as $faq)
-                    <details class="group py-5 sm:py-6" name="about-faq">
-                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left manrope-font text-sm font-bold  tracking-wide text-[var(--text-color)] marker:content-none [&::-webkit-details-marker]:hidden">
-                            <span>{{ $faq['q'] }}</span>
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--text-color)_15%,transparent)] text-lg text-primary transition group-open:rotate-45" aria-hidden="true">+</span>
-                        </summary>
-                        <p class="mt-4 text-base leading-relaxed text-[var(--text-color)]/82 cormorant-font sm:pr-8">
-                            {{ $faq['a'] }}
-                        </p>
-                    </details>
-                @endforeach
-            </div>
+            <h2 id="about-faq-heading" class="text-center syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-secondary">
+                {{ cms_text($faqSec, 'kicker', 'Questions') }}
+            </h2>
+            @php $faqHeading = cms_text($faqSec, 'heading', 'Before you dive in'); @endphp
+            @if ($faqHeading !== '')
+                <p class="mt-3 text-center text-2xl font-bold text-[var(--text-color)] sm:text-3xl plarfair-font">
+                    {{ $faqHeading }}
+                </p>
+            @endif
+            @if (count($faqItems) > 0)
+                <div class="mt-10 divide-y divide-[color-mix(in_srgb,var(--text-color)_12%,transparent)] border-y border-[color-mix(in_srgb,var(--text-color)_12%,transparent)]">
+                    @foreach ($faqItems as $faq)
+                        @php
+                            $question = trim((string) ($faq['question'] ?? ''));
+                            $answer = trim((string) ($faq['answer'] ?? ''));
+                        @endphp
+                        @continue($question === '')
+                        <details class="group py-5 sm:py-6" name="about-faq">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-left manrope-font text-sm font-bold  tracking-wide text-[var(--text-color)] marker:content-none [&::-webkit-details-marker]:hidden">
+                                <span>{{ $question }}</span>
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--text-color)_15%,transparent)] text-lg text-primary transition group-open:rotate-45" aria-hidden="true">+</span>
+                            </summary>
+                            @if ($answer !== '')
+                                <p class="mt-4 text-base leading-relaxed text-[var(--text-color)]/82 cormorant-font sm:pr-8">
+                                    {{ $answer }}
+                                </p>
+                            @endif
+                        </details>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </section>
+@endif
 
+@if (cms_section_enabled($sections, 'cta'))
     {{-- CTA --}}
     <section class="border-t border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] bg-[color-mix(in_srgb,var(--secondary-color)_8%,white)] py-14 sm:py-16 md:py-20" aria-labelledby="about-cta-heading">
         <div class="container">
@@ -405,6 +450,7 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 </main>
 @endsection
 

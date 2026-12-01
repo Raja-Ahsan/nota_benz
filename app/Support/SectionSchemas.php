@@ -343,6 +343,39 @@ class SectionSchemas
                     ['key' => 'cta_secondary_url', 'label' => 'Secondary CTA URL', 'type' => 'url', 'default' => 'mailto:info@notabenz.com'],
                 ],
             ],
+            'faq' => [
+                'fields' => [
+                    ['key' => 'kicker', 'label' => 'Kicker', 'type' => 'text', 'default' => 'Questions'],
+                    ['key' => 'heading', 'label' => 'Heading', 'type' => 'text', 'default' => 'Before you dive in'],
+                    [
+                        'key' => 'items',
+                        'label' => 'Questions',
+                        'type' => 'repeatable',
+                        'item_fields' => [
+                            ['key' => 'question', 'label' => 'Question', 'type' => 'text'],
+                            ['key' => 'answer', 'label' => 'Answer', 'type' => 'textarea'],
+                        ],
+                        'default' => [
+                            [
+                                'question' => 'What is NOTaBENZ?',
+                                'answer' => 'A creative imprint led by Mercedes A. Villamán — a meeting point for literary work, travel narrative, and visual exploration.',
+                            ],
+                            [
+                                'question' => 'Is this a brand or a person?',
+                                'answer' => 'Both, intentionally. The name holds the work; the work is inseparable from the life behind it.',
+                            ],
+                            [
+                                'question' => 'Do you take commissions or collaborations?',
+                                'answer' => 'Select editorial, travel, and visual partnerships are welcome. Reach out with context, timeline, and what success looks like for you.',
+                            ],
+                            [
+                                'question' => 'Where should a new reader start?',
+                                'answer' => 'Begin with the scroll story on the home page, then follow the medium that pulls you — prose, field notes, or image.',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
             'cta' => [
                 'fields' => [
                     ['key' => 'heading', 'label' => 'Heading', 'type' => 'text'],

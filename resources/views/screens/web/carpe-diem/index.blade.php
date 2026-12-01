@@ -30,6 +30,7 @@ inner-site
     $galleryImages = collect(cms_list_or_default($gallerySec, 'images', 'gallery'))
         ->pluck('src')->filter()->values()->all();
 @endphp
+@if (cms_section_enabled($sections, 'hero'))
 <section class="carpe-diem-banner relative">
     <video
         autoplay
@@ -46,6 +47,8 @@ inner-site
         </p>
     </div>
 </section>
+@endif
+@if (cms_section_enabled($sections, 'animated_slider'))
 <section class="animated-slider-sec py-[100px]">
     <div class="container-fluid">
         <div class="swiper animated-slider">
@@ -60,6 +63,8 @@ inner-site
         </div>
     </div>
 </section>
+@endif
+@if (cms_section_enabled($sections, 'parallax'))
 <section class="parallax-reveal-section relative bg-white pb-10 md:pb-[100px]" aria-label="{{ __('Featured image') }}">
     <div class="parallax-reveal-scroll relative w-full max-md:min-h-0 md:min-h-[165vh]">
         <div class="parallax-reveal-sticky flex w-full items-center justify-center overflow-hidden max-md:static max-md:min-h-0 max-md:py-4 md:sticky md:top-0 md:h-screen md:min-h-0 md:py-0">
@@ -77,6 +82,8 @@ inner-site
         </div>
     </div>
 </section>
+@endif
+@if (cms_section_enabled($sections, 'scenes'))
 <section
     class="scenes-sec mb-[100px]"
     style="background-image: url('{{ cms_asset(cms_text($scenes, 'background_image', 'assets/images/carpedeim/banner-02.avif')) }}');"
@@ -85,6 +92,8 @@ inner-site
         <h2 class="mt-3 syne-font text-2xl font-extrabold uppercase leading-tight tracking-tight text-dim-black sm:text-3xl md:text-4xl text-center">{{ cms_text($scenes, 'heading', 'SCENES AND COMPOSITIONS') }}</h2>
     </div>
 </section>
+@endif
+@if (cms_section_enabled($sections, 'triple_slider'))
 <section class="carpe-triple-slider-sec pb-[100px] relative w-full overflow-hidden bg-white">
     <div class="swiper cd-triple-swiper">
         <div class="swiper-wrapper">
@@ -108,6 +117,8 @@ inner-site
 
     </button>
 </section>
+@endif
+@if (cms_section_enabled($sections, 'gallery'))
 <section
     class="scenes-sec mi-camino-sec mb-[100px]"
     style="background-image: url('{{ cms_asset(cms_text($gallerySec, 'background_image', 'assets/images/carpedeim/banner-03.avif')) }}');"
@@ -127,4 +138,5 @@ inner-site
         </div>
     </div>
 </section>
+@endif
 @endsection

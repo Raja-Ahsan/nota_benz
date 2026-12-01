@@ -65,6 +65,8 @@ if (!function_exists('current_user')) {
 if (! function_exists('cms_text')) {
     /**
      * Read a string from a CMS section map with fallback.
+     * If the key exists (even empty/null), admin intent wins — no fallback.
+     * Fallback only when the key is missing (legacy / incomplete content).
      *
      * @param  array<string, mixed>|null  $section
      */
@@ -73,12 +75,15 @@ if (! function_exists('cms_text')) {
         if (! is_array($section)) {
             return $fallback;
         }
-        $value = $section[$key] ?? null;
-        if ($value === null || $value === '') {
+        if (! array_key_exists($key, $section)) {
             return $fallback;
         }
+        $value = $section[$key];
+        if ($value === null || $value === '') {
+            return '';
+        }
 
-        return is_scalar($value) ? (string) $value : $fallback;
+        return is_scalar($value) ? (string) $value : '';
     }
 }
 
@@ -103,6 +108,19 @@ if (! function_exists('cms_html')) {
     }
 }
 
+if (! function_exists('cms_section_enabled')) {
+    /**
+     * True when an enabled CMS section exists in the section map.
+     * Disabled sections are omitted from Page::sectionMap(), so missing key = hidden.
+     *
+     * @param  array<string, mixed>  $sections
+     */
+    function cms_section_enabled(array $sections, string $type): bool
+    {
+        return array_key_exists($type, $sections);
+    }
+}
+
 if (! function_exists('cms_asset')) {
     /**
      * Resolve a CMS image/video path to a public URL.
@@ -118,9 +136,6 @@ if (! function_exists('cms_asset')) {
             return '';
         }
         if (preg_match('#^(https?:)?//#i', $path) || str_starts_with($path, 'data:')) {
-            return $path;
-        }
-        if (str_starts_with($path, '/')) {
             return $path;
         }
 
@@ -174,28 +189,16 @@ if (! function_exists('branding')) {
 
 if (! function_exists('cms_list_or_default')) {
     /**
-     * Repeatable CMS list; if empty, use SectionSchemas field default for $sectionType.$key.
+     * Repeatable CMS list. If the key exists in section content, return it as-is
+     * (including empty — admin cleared it). Schema defaults only when key is missing.
      *
      * @param  array<string, mixed>|null  $section
      * @return list<array<string, mixed>>
      */
     function cms_list_or_default(?array $section, string $key, string $sectionType): array
     {
-        $items = cms_list($section, $key);
-        $hasContent = false;
-        foreach ($items as $item) {
-            if (! is_array($item)) {
-                continue;
-            }
-            foreach ($item as $v) {
-                if ($v !== null && $v !== '' && $v !== false) {
-                    $hasContent = true;
-                    break 2;
-                }
-            }
-        }
-        if ($hasContent) {
-            return $items;
+        if (is_array($section) && array_key_exists($key, $section)) {
+            return cms_list($section, $key);
         }
 
         foreach (\App\Support\SectionSchemas::fieldsFor($sectionType) as $field) {

@@ -204,7 +204,7 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-end gap-2">
+            <div class="d-flex justify-content-end gap-2 mt-4 mb-4 pb-3">
                 <a href="{{ route('pages.index') }}" class="btn btn-outline-secondary">{{ __('Back') }}</a>
                 <button type="submit" class="btn btn-primary">{{ __('Save Changes') }}</button>
             </div>

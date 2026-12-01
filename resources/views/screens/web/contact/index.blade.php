@@ -21,6 +21,7 @@ inner-site
     $mapQuery = rawurlencode(cms_text($location, 'map_embed_query', 'Charlottesville, VA 22902 USA'));
 @endphp
 <main id="contact-main">
+@if (cms_section_enabled($sections, 'hero'))
     <section class="relative isolate min-h-[42svh] overflow-hidden sm:min-h-[48svh]" aria-label="{{ __('Contact hero') }}">
         <div class="pointer-events-none absolute inset-0 -z-10">
             <div
@@ -53,17 +54,21 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 
     <section class="bg-white py-12 sm:py-16 md:py-20" aria-labelledby="contact-heading">
         <div class="container">
+@if (cms_section_enabled($sections, 'form_copy'))
             <div class="mb-10 max-w-2xl">
                 <h2 id="contact-heading" class="syne-font text-xs font-extrabold uppercase tracking-[0.35em] text-secondary">
                     {{ cms_text($formCopy, 'heading', __('Get in touch')) }}
                 </h2>
             </div>
+@endif
 
             <div class="grid gap-8 lg:grid-cols-2 lg:gap-10 lg:items-stretch">
                 {{-- Map --}}
+@if (cms_section_enabled($sections, 'location'))
                 <div class="flex min-h-[360px] flex-col overflow-hidden border border-[color-mix(in_srgb,var(--text-color)_12%,transparent)] bg-[color-mix(in_srgb,var(--secondary-color)_6%,white)] sm:min-h-[480px]">
                     <div class="border-b border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] px-5 py-4 sm:px-6">
                         <p class="manrope-font text-[11px] font-bold uppercase tracking-[0.22em] text-secondary">{{ cms_text($location, 'label', __('Location')) }}</p>
@@ -84,6 +89,7 @@ inner-site
                         ></iframe>
                     </div>
                 </div>
+@endif
 
                 {{-- Form --}}
                 <div class="border border-[color-mix(in_srgb,var(--text-color)_12%,transparent)] bg-white p-6 sm:p-8 md:p-10">

@@ -821,3 +821,45 @@ body:not(.dark-only) .nb-enquiry-detail .nb-enquiry-status {
     color: #111827;
     border-color: rgba(15, 23, 42, 0.14);
 }
+
+/* Admin sidebar: keep stacked logo inside header so Dashboard stays visible */
+.sidebar-wrapper .logo-wrapper {
+    height: auto;
+    min-height: 74px;
+    max-height: 88px;
+    padding: 10px 16px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+
+.sidebar-wrapper .logo-wrapper > a {
+    display: block;
+    line-height: 0;
+    max-width: 100%;
+}
+
+.sidebar-wrapper .logo-wrapper .admin-sidebar-logo {
+    width: auto;
+    max-width: 148px;
+    max-height: 64px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Theme toggle: only one logo visible (do not force display:block on both) */
+body:not(.dark-only) .sidebar-wrapper .logo-wrapper .admin-sidebar-logo.for-dark {
+    display: none !important;
+}
+
+body:not(.dark-only) .sidebar-wrapper .logo-wrapper .admin-sidebar-logo.for-light {
+    display: inline-block !important;
+}
+
+body.dark-only .sidebar-wrapper .logo-wrapper .admin-sidebar-logo.for-light {
+    display: none !important;
+}
+
+body.dark-only .sidebar-wrapper .logo-wrapper .admin-sidebar-logo.for-dark {
+    display: inline-block !important;
+}

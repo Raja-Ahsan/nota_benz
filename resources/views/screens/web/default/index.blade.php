@@ -16,6 +16,7 @@ inner-site
     $pageTitle = $cmsPage->title ?? '';
 @endphp
 <main id="default-page-main" class="w-full">
+@if (cms_section_enabled($sections, 'hero'))
     {{-- Full-width hero --}}
     <section class="relative isolate min-h-[52svh] w-full overflow-hidden sm:min-h-[60svh] lg:min-h-[68svh]" aria-label="{{ __('Page hero') }}">
         <div class="pointer-events-none absolute inset-0 -z-10">
@@ -78,9 +79,10 @@ inner-site
             </div>
         </div>
     </section>
+@endif
 
     {{-- Full-width body --}}
-    @if (! empty($sections['body']))
+    @if (cms_section_enabled($sections, 'body'))
         @php
             $bodyBg = cms_text($body, 'background_image');
             $featureImage = cms_text($body, 'image');
@@ -145,7 +147,7 @@ inner-site
     @endif
 
     {{-- Quote banner (full width) --}}
-    @if (! empty($sections['quote']))
+    @if (cms_section_enabled($sections, 'quote'))
         <section
             class="relative isolate flex min-h-[42svh] w-full items-center overflow-hidden py-20 sm:min-h-[48svh] sm:py-24"
             aria-label="{{ __('Quote') }}"
@@ -172,7 +174,7 @@ inner-site
     @endif
 
     {{-- CTA (full width) --}}
-    @if (! empty($sections['cta']))
+    @if (cms_section_enabled($sections, 'cta'))
         <section class="w-full border-t border-white/10 py-16 sm:py-20 lg:py-24">
             <div class="mx-auto flex w-full max-w-[1400px] flex-col items-start justify-between gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-12">
                 <div class="max-w-2xl space-y-3">

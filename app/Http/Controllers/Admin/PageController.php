@@ -240,14 +240,20 @@ class PageController extends Controller
                     'label' => $row['label'] ?? $row['type'],
                     'sort_order' => (int) ($row['sort_order'] ?? $i),
                     'is_enabled' => filter_var($row['is_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
-                    'content' => $content,
+                    // Keep intentional empties as "" so frontend cms_text() does not revive schema fallbacks.
+                    'content' => $this->normalizeContentEmpties($content),
                 ];
 
                 if (! empty($row['id'])) {
-                    PageSection::query()
+                    $section = PageSection::query()
                         ->where('page_id', $page->id)
                         ->where('id', $row['id'])
-                        ->update($payload);
+                        ->first();
+
+                    // Model update applies array→JSON casts (query builder update does not).
+                    if ($section) {
+                        $section->update($payload);
+                    }
                 } else {
                     PageSection::create([
                         'page_id' => $page->id,
@@ -307,6 +313,28 @@ class PageController extends Controller
 
                     return false;
                 }));
+            }
+        }
+
+        return $content;
+    }
+
+    /**
+     * ConvertEmptyStringsToNull turns cleared textareas into null. Persist "" instead
+     * so the key remains and cms_text() treats it as intentionally empty (no fallback).
+     *
+     * @param  array<string, mixed>  $content
+     * @return array<string, mixed>
+     */
+    private function normalizeContentEmpties(array $content): array
+    {
+        foreach ($content as $key => $value) {
+            if ($value === null) {
+                $content[$key] = '';
+                continue;
+            }
+            if (is_array($value)) {
+                $content[$key] = $this->normalizeContentEmpties($value);
             }
         }
 
