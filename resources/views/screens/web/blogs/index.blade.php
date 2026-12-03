@@ -17,23 +17,26 @@ inner-site
         data-posts-url="{{ route('blog.posts', [], false) }}"
         data-index-url="{{ route('blog.index', [], false) }}">
 @if (cms_section_enabled($sections, 'hero'))
-        <section class="relative isolate overflow-hidden border-b border-black/5" aria-label="{{ __('Journal hero') }}">
+        @php
+            $jumpsHeroBg = cms_asset(cms_text(($sections['hero'] ?? null), 'background_image', 'assets/images/slider-img-03.png'));
+        @endphp
+        {{-- Inner-page hero band: ~50–60svh (industry common), capped so it never dominates the page --}}
+        <section
+            class="relative isolate flex min-h-[50svh] max-h-[560px] items-center justify-center overflow-hidden border-b border-black/5 sm:min-h-[52svh] sm:max-h-[600px] lg:min-h-[56svh] lg:max-h-[640px]"
+            aria-label="{{ __('Journal hero') }}"
+        >
             <div class="pointer-events-none absolute inset-0 -z-10">
-                <div
-                    class="absolute inset-0 h-full w-full bg-cover bg-center bg-no-repeat opacity-90"
-                    style="background-image: url('{{ cms_asset(cms_text(($sections['hero'] ?? null), 'background_image', 'assets/images/slider-img-03.png')) }}');"
-                    role="presentation"
-                ></div>
+                <img
+                    src="{{ $jumpsHeroBg }}"
+                    alt=""
+                    class="h-full w-full object-cover object-center"
+                    decoding="async"
+                >
                 <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/35" aria-hidden="true"></div>
             </div>
 
-            <div class="container relative z-10 py-24 sm:py-28 lg:py-32">
-                <div class="max-w-3xl space-y-6 pt-12 sm:pt-16 lg:pt-10">
-                    <!-- <p class="manrope-font text-[10px] font-semibold uppercase tracking-[0.28em] text-white/60">
-                        <a href="{{ route('home') }}" class="text-white/70 transition-colors hover:text-primary-color">{{ __('Home') }}</a>
-                        <span class="mx-2 text-white/35" aria-hidden="true">/</span>
-                        <span class="text-white/90">Jumps</span>
-                    </p> -->
+            <div class="container relative z-10 w-full py-16 sm:py-20 lg:py-24">
+                <div class="mx-auto max-w-3xl text-center">
                     <h1 class="syne-font text-[34px] font-extrabold uppercase leading-[1.05] tracking-tight text-white sm:text-[48px] md:text-[56px]">
                         {{ cms_text(($sections['hero'] ?? null), 'heading_line_1', 'Jumps') }}
                     </h1>

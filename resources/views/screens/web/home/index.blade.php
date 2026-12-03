@@ -506,10 +506,10 @@
 
 
         <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:px-6 md:py-24 lg:px-8 lg:py-28">
-            <p class="flex items-center justify-center gap-2 manrope-font text-[16px] font-semibold uppercase tracking-[0.32em] text-primary">
+            <!-- <p class="flex items-center justify-center gap-2 manrope-font text-[16px] font-semibold uppercase tracking-[0.32em] text-primary">
                 <span class="h-px w-7 shrink-0 bg-primary sm:w-8" aria-hidden="true"></span>
                 <span>{{ cms_text($newsletterSec, 'kicker', 'Inner circle') }}</span>
-            </p>
+            </p> -->
 
             <h2
                 id="newsletter-heading"

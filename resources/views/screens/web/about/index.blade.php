@@ -144,45 +144,7 @@ inner-site
     </section>
 @endif
 
-    {{-- Mission & vision --}}
-    <section class="bg-[color-mix(in_srgb,var(--secondary-color)_6%,white)] py-14 sm:py-16 md:py-20 lg:py-28" aria-labelledby="about-mission-heading">
-        <div class="container">
-            <div class="mx-auto mb-12 max-w-2xl md:mb-16 md:text-center">
-                <p class="flex flex-wrap items-center gap-3 md:justify-center">
-                    <span class="hidden h-px w-10 bg-primary sm:inline-block md:hidden" aria-hidden="true"></span>
-                    <span class="manrope-font text-[11px] font-bold uppercase tracking-[0.35em] text-secondary">Direction</span>
-                </p>
-                <h2 id="about-mission-heading" class="mt-3 syne-font text-2xl font-extrabold uppercase leading-tight tracking-tight text-dim-black sm:text-3xl md:text-4xl">
-                    Mission & vision    
-                </h2>
-                <p class="mt-4 text-base leading-relaxed text-dim-black/80 cormorant-font sm:text-lg">
-                    Clear intent keeps the work honest — for collaborators, readers, and every new border crossed.
-                </p>
-            </div>
-            <div class="grid gap-8 lg:grid-cols-2 lg:gap-10">
-                <article class="relative overflow-hidden rounded-2xl border border-dim-black/12 bg-white p-8 shadow-sm sm:p-10 lg:p-12">
-                    <div class="absolute right-0 top-0 h-32 w-32 translate-x-1/3 -translate-y-1/3 rounded-full bg-primary/15 blur-3xl" aria-hidden="true"></div>
-                    <p class="manrope-font text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Mission</p>
-                    <h3 class="mt-4 syne-font text-xl font-extrabold uppercase tracking-tight text-dim-black sm:text-2xl">
-                        Connect through honest language
-                    </h3>
-                    <p class="mt-4 text-base leading-[1.75] text-dim-black/88 cormorant-font sm:text-[17px]">
-                        NOTaBENZ exists to bring readers into contact with place, feeling, and precision — where travel is treated as research, not tourism, and art carries the same urgency as the sentence.
-                    </p>
-                </article>
-                <article class="relative overflow-hidden rounded-2xl border border-dim-black/12 bg-white p-8 shadow-sm sm:p-10 lg:p-12">
-                    <div class="absolute left-0 bottom-0 h-36 w-36 -translate-x-1/3 translate-y-1/3 rounded-full bg-secondary/20 blur-3xl" aria-hidden="true"></div>
-                    <p class="manrope-font text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Vision</p>
-                    <h3 class="mt-4 syne-font text-xl font-extrabold uppercase tracking-tight text-dim-black sm:text-2xl">
-                        Stories that carry weight
-                    </h3>
-                    <p class="mt-4 text-base leading-[1.75] text-dim-black/88 cormorant-font sm:text-[17px]">
-                        A future where personal narrative holds the same gravity as the headline — where identity is explored with courage, slowness, and craft, and audiences expect depth as the default.
-                    </p>
-                </article>
-            </div>
-        </div>
-    </section>
+  
 
 @if (cms_section_enabled($sections, 'story'))
     {{-- Story + image --}}

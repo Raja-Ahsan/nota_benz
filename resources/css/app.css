@@ -423,7 +423,7 @@ body {
     min-height: 500px;
 }
 .inner-banner-hd {
-    @apply text-white text-[40px] font-bold;
+    @apply text-white md:text-[60px] text-[40px] font-bold;
 }
 
 .inner-banner--compact {
