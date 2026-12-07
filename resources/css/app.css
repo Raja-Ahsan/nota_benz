@@ -422,6 +422,38 @@ body {
     background-size: cover;
     min-height: 500px;
 }
+
+/* Artifacts listing banner: CMS dynamic BG via --inner-banner-bg, no dark overlay */
+.artifacts-page > .inner-banner:not(.inner-banner--compact) {
+    background-image: var(--inner-banner-bg, url('../../public/assets/images/image-08.png'));
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+}
+
+/* Jumps / Blog hero: CMS dynamic BG via --blog-hero-bg */
+.blog-hero {
+    background-image: var(--blog-hero-bg, url('../../public/assets/images/slider-img-03.png'));
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    min-height: 50svh;
+    max-height: 560px;
+}
+
+@media (min-width: 640px) {
+    .blog-hero {
+        min-height: 52svh;
+        max-height: 600px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .blog-hero {
+        min-height: 56svh;
+        max-height: 640px;
+    }
+}
 .inner-banner-hd {
     @apply text-white md:text-[60px] text-[40px] font-bold;
 }

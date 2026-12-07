@@ -60,7 +60,7 @@
                                         @foreach ($orders as $order)
                                             <tr class="product-removes inbox-data">
                                                 <td>
-                                                    <a href="{{ route('orders.show', $order) }}">{{ $order->publicOrderNumber() }}</a>
+                                                    <a class="nb-order-no" href="{{ route('orders.show', $order) }}">{{ $order->publicOrderNumber() }}</a>
                                                 </td>
                                                 <td>
                                                     <p class="mb-0">${{ number_format((float) $order->total, 2) }}</p>

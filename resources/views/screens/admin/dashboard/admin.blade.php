@@ -185,7 +185,7 @@
                                         @endphp
                                         <tr>
                                             <td>
-                                                <a href="{{ route('orders.show', $order) }}">{{ $order->publicOrderNumber() }}</a>
+                                                <a class="nb-order-no" href="{{ route('orders.show', $order) }}">{{ $order->publicOrderNumber() }}</a>
                                             </td>
                                             <td>
                                                 <span class="d-block">{{ $order->user?->name ?? __('Guest') }}</span>
@@ -356,7 +356,7 @@
                                 <tbody>
                                     @forelse ($recentOrders ?? [] as $order)
                                         <tr>
-                                            <td><a href="{{ route('orders.show', $order) }}">{{ $order->publicOrderNumber() }}</a></td>
+                                            <td><a class="nb-order-no" href="{{ route('orders.show', $order) }}">{{ $order->publicOrderNumber() }}</a></td>
                                             <td>{{ ucfirst((string) $order->order_status) }}</td>
                                             <td>${{ number_format((float) $order->total, 2) }}</td>
                                             <td>{{ optional($order->created_at)->format('M j, Y') }}</td>

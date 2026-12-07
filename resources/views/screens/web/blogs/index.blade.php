@@ -20,21 +20,12 @@ inner-site
         @php
             $jumpsHeroBg = cms_asset(cms_text(($sections['hero'] ?? null), 'background_image', 'assets/images/slider-img-03.png'));
         @endphp
-        {{-- Inner-page hero band: ~50–60svh (industry common), capped so it never dominates the page --}}
         <section
-            class="relative isolate flex min-h-[50svh] max-h-[560px] items-center justify-center overflow-hidden border-b border-black/5 sm:min-h-[52svh] sm:max-h-[600px] lg:min-h-[56svh] lg:max-h-[640px]"
+            class="blog-hero relative isolate flex items-center justify-center overflow-hidden border-b border-black/5"
+            style="--blog-hero-bg: url('{{ $jumpsHeroBg }}');"
             aria-label="{{ __('Journal hero') }}"
         >
-            <div class="pointer-events-none absolute inset-0 -z-10">
-                <img
-                    src="{{ $jumpsHeroBg }}"
-                    alt=""
-                    class="h-full w-full object-cover object-center"
-                    decoding="async"
-                >
-                <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/35" aria-hidden="true"></div>
-            </div>
-
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/35" aria-hidden="true"></div>
             <div class="container relative z-10 w-full py-16 sm:py-20 lg:py-24">
                 <div class="mx-auto max-w-3xl text-center">
                     <h1 class="syne-font text-[34px] font-extrabold uppercase leading-[1.05] tracking-tight text-white sm:text-[48px] md:text-[56px]">

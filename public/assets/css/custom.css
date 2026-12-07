@@ -600,6 +600,40 @@ body.dark-only .blog-quill-wrap .ql-editor.ql-blank::before {
     border-color: rgba(255, 255, 255, 0.05);
 }
 
+.nb-dashboard .nb-dash-table tbody td a.nb-order-no,
+.nb-dashboard .nb-dash-table tbody td a {
+    color: #f3f4f6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nb-dashboard .nb-dash-table tbody td a.nb-order-no:hover,
+.nb-dashboard .nb-dash-table tbody td a:hover {
+    color: #fc7100;
+}
+
+body:not(.dark-only) .nb-dashboard .nb-dash-table tbody td a.nb-order-no,
+body:not(.dark-only) .nb-dashboard .nb-dash-table tbody td a {
+    color: #111827;
+}
+
+body:not(.dark-only) .nb-dashboard .nb-dash-table tbody td a.nb-order-no:hover,
+body:not(.dark-only) .nb-dashboard .nb-dash-table tbody td a:hover {
+    color: #fc7100;
+}
+
+/* Orders list: keep order numbers readable in dark theme */
+body.dark-only .orders-list-table tbody td a,
+body.dark-only .product-removes td > a {
+    color: #f3f4f6 !important;
+    font-weight: 600;
+}
+
+body.dark-only .orders-list-table tbody td a:hover,
+body.dark-only .product-removes td > a:hover {
+    color: #fc7100 !important;
+}
+
 .nb-dashboard .nb-quick-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
